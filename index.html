@@ -422,6 +422,22 @@ if(window.SEOUL){
 }
 const QUICK_ST = ['sinchon','hongik'].concat(['서울역','명동','이태원','강남','잠실','여의도','동대문역사문화공원','혜화','건대입구','서울대입구'].map(n=>Object.keys(STN).find(k=>STN[k].ko===n)).filter(Boolean));
 
+// ===== Open NAVER Map app for walking directions (web search as fallback) =====
+const NAPP = 'https://ten-infosec.github.io/parcours-de-soins';
+function naverRoute(id){
+  const h=H.find(x=>x.id===id)||PH.find(x=>x.id===id); if(!h) return;
+  const q=new URLSearchParams(); 
+  if(S.here==='me'&&S.me){ q.set('slat',S.me.lat); q.set('slng',S.me.lng); q.set('sname',GX().me); }
+  q.set('dlat',h.lat); q.set('dlng',h.lng); q.set('dname',h.ko); q.set('appname',NAPP);
+  const path='route/walk?'+q.toString().replace(/\+/g,'%20');
+  const web='https://map.naver.com/p/search/'+encodeURIComponent(h.ko+' '+(h.addr||'').split(',')[0]);
+  const ua=navigator.userAgent;
+  if(/Android/i.test(ua)){ location.href='intent://'+path+'#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;S.browser_fallback_url='+encodeURIComponent(web)+';end'; return; }
+  if(/iPhone|iPad|iPod/i.test(ua)){ const t=Date.now(); location.href='nmap://'+path; setTimeout(()=>{ if(!document.hidden && Date.now()-t<2500) location.href=web; },1500); return; }
+  window.open(web,'_blank','noopener');
+}
+const NRT={ko:{btn:'네이버 지도로 길찾기', sub:'휴대폰에서는 네이버 지도 앱에서 도보 길찾기가 열려요'},en:{btn:'Walking directions in NAVER Map',sub:'On a phone this opens walking directions in the NAVER Map app'},fr:{btn:'Itinéraire à pied dans NAVER Map',sub:'Sur téléphone, l’itinéraire s’ouvre dans l’app NAVER Map'}};
+const naverBtn = id => `<button class="big" data-nroute="${id}" style="display:flex;align-items:center;justify-content:center;gap:8px;background:#03C75A">${DI.pin}<span>${NRT[S.lang].btn}</span></button><span class="sub" style="font-size:11.5px;text-align:center">${NRT[S.lang].sub}</span>`;
 const mapLinks = st => `<div class="links" style="flex-wrap:wrap"><span class="sub" style="width:100%">${X().openIn}</span><a href="https://map.naver.com/p/search/${encodeURIComponent(STN[st].ko+'역')}" style="color:var(--accent);font-weight:500;padding:6px 0">${X().naver} ↗</a><a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(STN[st].en+' Station Seoul')}" style="color:var(--accent);font-weight:500;padding:6px 0">${X().google} ↗</a></div>`;
 const Q = [
   {key:'since', t:{ko:'언제부터 그러셨어요?',en:'When did it start?',fr:'Depuis quand ?'}, o:[['today',{ko:'오늘',en:'Today',fr:'Aujourd’hui'}],['yday',{ko:'어제부터',en:'Since yesterday',fr:'Depuis hier'}],['days',{ko:'2~3일 전',en:'2–3 days ago',fr:'Il y a 2-3 jours'}],['week',{ko:'1주 이상',en:'Over a week',fr:'Plus d’une semaine'}]]},
@@ -555,6 +571,10 @@ function hosCard(h,i,showWhy){
   </div>`;
 }
 function routeList(h){
+  if(h.real) return `<div style="display:flex;flex-direction:column;gap:8px">${naverBtn(h.id)}${routeListBody(h)}</div>`;
+  return routeListBody(h);
+}
+function routeListBody(h){
   const l=LINE[STN[h.st].lines[0]];
   return `<ol class="route"><li><span class="n">1</span><span>${esc(T().stepSub(L(l),stName(h.st),h.exit))}</span></li><li><span class="n">2</span><span>${esc(T().stepWalk(h.walk))}</span></li><li><span class="n">3</span><span>${esc(T().stepFloor(L(h.floor)))}</span></li><li><span class="n">4</span><span>${esc(T().stepRoom(L(h.room)))}</span></li><li><span class="n">5</span><span>${esc(T().stepPay)}</span></li></ol>${mapLinks(h.st)}`;
 }
@@ -871,7 +891,7 @@ function vPharm(){
     <div class="note">${I.shield}<span>${RX().phNote}</span></div>
     <div>${list.map(p=>`<div class="hrow"><div class="thumb">${facade(p.ko,'ph')}</div><div class="info" style="cursor:default"><b>${esc(S.lang==='ko'?p.ko:p.en)}</b>
       <span class="meta">${lines(p.st)}<span>${esc(T().stn(stName(p.st)))} ${T().exit(p.exit)} · ${T().walk(p.walk)}</span></span>
-      <span class="meta"><span>${N().walkMin(distTo(p))}</span>${p.tel?`<a href="tel:${p.tel}" style="color:var(--accent)">${esc(p.tel)}</a>`:''}</span></div></div>`).join('')}</div>
+      <span class="meta"><span>${N().walkMin(distTo(p))}</span>${p.tel?`<a href="tel:${p.tel}" style="color:var(--accent)">${esc(p.tel)}</a>`:''}<button data-nroute="${p.id}" style="background:none;border:none;color:#03A94D;font-weight:700;cursor:pointer;padding:4px 0">${T().route} ↗</button></span></div></div>`).join('')}</div>
     ${S.lang!=='ko'?`<div class="kcard"><small>${X().showPharm}</small><p class="ko" lang="ko">처방전 약을 받으러 왔어요. ${langKo}로 복용 방법을 알려 주세요.</p></div>`:''}
   </div>${tabs4()}`;
 }
@@ -1143,6 +1163,7 @@ app.addEventListener('click',e=>{
   else if(d.sort){ S.sort=d.sort; }
   else if(d.pin){ S.hosp=d.pin; }
   else if(d.route){ S.routeFor=S.routeFor===d.route?null:d.route; S.hosp=d.route; }
+  else if(d.nroute){ naverRoute(d.nroute); return; }
   else if(d.call){ flash(b,T().callOff); return; }
   else if(d.book){ S.hosp=d.book; S.view='book'; S.time=null; S.day='today'; S.mode='now'; }
   else if(d.day){ S.day=d.day; S.time=null; }
