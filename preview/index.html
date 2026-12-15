@@ -2,12 +2,19 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000091">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Parcours">
 <title>Parcours de soins · 외국인 건강 상담과 병원 추천 데모</title>
 <meta name="claude:search" content="Parcours de soins라는 이름의 휴대폰 화면 모양 건강 상담 앱 데모로, 한국에 사는 외국인을 위한 것입니다. 한국어, 영어, 프랑스어로 증상을 적으면 질문 몇 개를 거쳐 동네 의원, 종합병원, 대학병원 중 어디로 가야 할지와 진료과 후보, 지하철역과 평점, 진료 언어를 붙인 병원 추천, 예약, 접수처에 보여 줄 한국어 카드, 원내 길안내까지 이어집니다. 병원 정보는 합성 데이터이고 국기 색 파랑과 빨강을 씁니다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
-:root{--bg:#F6F6F2;--card:#FFFFFF;--ink:#333333;--sub:#6B6B66;--line:#E3E3DE;--accent:#000091;--accentBg:#E3E3FD;--red:#E1000F;--redBg:#FDE8E8;--soft:#EFEFEB}
+:root{--bg:#F6F6F2;--card:#FFFFFF;--ink:#333333;--sub:#5E5E59;--line:#E3E3DE;--accent:#000091;--accentBg:#E3E3FD;--red:#E1000F;--redBg:#FDE8E8;--soft:#EFEFEB;--naver:#00703C}
 *{box-sizing:border-box}
 html,body{margin:0;background:#E6E6E1;color:var(--ink);font-family:'Noto Sans KR',sans-serif}
 button{font:inherit;color:inherit}
@@ -17,6 +24,11 @@ button{font:inherit;color:inherit}
 #app{flex:1;display:flex;flex-direction:column;min-height:0}
 .head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px;min-height:56px}
 .head .t{font-weight:700;font-size:15px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.head .t:focus{outline:none}.head .t:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.search:focus-within,.inputbar input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.big:focus-visible,.splash:focus-visible{outline-offset:3px}
+[data-act="er"]:focus-visible,.big.red:focus-visible{outline-color:var(--red)}
 .icon{background:none;border:none;cursor:pointer;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px}
 .icon:hover{background:var(--soft)}
 .langs{display:flex;background:var(--soft);border-radius:999px;padding:3px}
@@ -132,7 +144,7 @@ ol.route .n{width:22px;height:22px;border-radius:50%;background:var(--accent);co
 .langpick button.on{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .dim{flex:1;display:flex;flex-direction:column;justify-content:flex-end;background:#8a8a86;position:relative}
 .dim .over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:70px 24px 0;text-align:center;color:#222}
-.dim .over b{font-size:21px}.dim .over p{color:#3c3c3a;font-size:14px;margin-top:8px}
+.dim .over b{font-size:21px}.dim .over p{color:#1F1F1E;font-size:14px;margin-top:8px}
 .sheet{position:relative;background:var(--card);border-radius:26px 26px 0 0;padding:22px 22px 20px;display:flex;flex-direction:column;gap:12px;z-index:2}
 .sheet.float{border-radius:24px;margin:0 12px 14px}
 .sheet h2{font-size:19px;line-height:1.45}
@@ -153,10 +165,10 @@ ol.route .n{width:22px;height:22px;border-radius:50%;background:var(--accent);co
 .tile.big svg{color:var(--accent)}
 .tile.big{padding-bottom:6px}
 .rowlink{display:flex;align-items:center;gap:10px;background:none;border:none;border-bottom:1px solid var(--line);padding:12px 2px;cursor:pointer;text-align:left;min-height:52px;width:100%}
-.rowlink b{font-size:15px}.rowlink .line{flex:none;color:#fff}.rowlink span{color:var(--sub);font-size:12.5px;flex:1}
+.rowlink b{font-size:15px}.rowlink .line{flex:none}.rowlink span{color:var(--sub);font-size:12.5px;flex:1}
 .banner{border:none;border-radius:16px;padding:16px 18px;text-align:left;cursor:pointer;position:relative;min-height:88px;display:flex;flex-direction:column;justify-content:center;gap:3px}
 .banner small{font-size:12px}.banner b{font-size:16px;line-height:1.4}
-.banner .cnt{position:absolute;right:12px;bottom:10px;font-size:11px;background:rgba(0,0,0,.18);color:#fff;border-radius:999px;padding:2px 8px}
+.banner .cnt{position:absolute;right:12px;bottom:10px;font-size:11px;background:rgba(0,0,0,.6);color:#fff;border-radius:999px;padding:2px 8px}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:4px}
 .seg button{border:none;background:none;border-radius:9px;padding:10px;font-size:14px;color:var(--sub);cursor:pointer;min-height:42px}
 .seg button.on{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.06)}
@@ -175,6 +187,7 @@ ol.route .n{width:22px;height:22px;border-radius:50%;background:var(--accent);co
 .skel .thumb.sk{border-radius:12px}
 @keyframes skm{0%{background-position:100% 0}100%{background-position:-100% 0}}
 @media (prefers-reduced-motion:reduce){.sk{animation:none}}
+@media (display-mode:standalone){html,body{background:var(--bg)}.wrap{padding:0;min-height:100vh;min-height:100dvh}.phone{max-width:none;height:100vh;height:100dvh;max-height:none;min-height:0;border-radius:0;box-shadow:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}}
 .empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
 .empty b{font-size:15px}.empty p{font-size:13px;line-height:1.6}
 .heart{background:none;border:none;cursor:pointer;color:#B9B9B3;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center}
@@ -401,9 +414,30 @@ const GX = () => GXT[S.lang];
 const fmtHM = v => String(Math.floor(v/100)).padStart(2,'0')+':'+String(v%100).padStart(2,'0');
 const seoulNow = () => { const d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'})); return {day:d.getDay(), hm:d.getHours()*100+d.getMinutes()}; };
 const typeLabel = h => RX().type[h.t]||h.t;
+const UPXT = {
+  ko:{sat:'토요일', sun:'일요일', until:t=>`진료 중 · ${t}까지`, before:t=>`진료 전 · 오늘 ${t} 시작`, ended:'오늘 진료 끝', tom:t=>`내일 ${t} 시작`, onDay:(d,t)=>`${d} ${t} 시작`, offWeek:'이번 주 진료 시간 없음',
+    altT:'지금은 진료 시간이 아니에요', altSub:d=>`지금 진료 중인 가까운 ${d}`, altNone:'근처에 지금 진료 중인 같은 과가 없어요.', altEr:'급하면 응급실 찾기', alt119:'숨쉬기 힘들거나, 가슴이 아프거나, 의식이 흐리면 바로 119에 전화하세요.',
+    rep:'병원 정보가 실제와 다른가요?', repSub:'GitHub에 알려 주시면 고칠게요 (GitHub 계정 필요)',
+    idT:'병원에 갈 때 신분증을 꼭 가져가세요', idMore:'외국인등록증·여권 실물 · 사진/복사본 안 됨 · 눌러서 자세히', idB:'건강보험으로 진료받으려면 병원에서 본인 확인을 해요.', idOk:'쓸 수 있는 신분증', idOkL:'외국인등록증 · 여권 · 국내거소신고증 · 영주증 · 주민등록증 · 운전면허증 · 모바일 신분증 · 건강보험증 · 모바일 건강보험증', idNo:'사진이나 복사본은 인정되지 않아요.', idEx:'확인하지 않아도 되는 경우', idExL:'19세 미만 · 응급환자 · 같은 병원에서 6개월 안에 확인받은 적이 있을 때', idMiss:'깜빡했다면 진료비를 먼저 모두 내고, 14일 안에 신분증을 들고 다시 가면 차액을 돌려받을 수 있어요. 문의: 국민건강보험공단 1577-1000', idSrc:'출처: 보건복지부·국민건강보험공단 요양기관 본인확인 강화 제도(2024년 5월 시행)'},
+  en:{sat:'Saturday', sun:'Sunday', until:t=>`Open · until ${t}`, before:t=>`Not open yet · opens ${t} today`, ended:'Closed for today', tom:t=>`Opens tomorrow ${t}`, onDay:(d,t)=>`Opens ${d} ${t}`, offWeek:'No hours listed this week',
+    altT:'This clinic is closed right now', altSub:d=>`${d} open now, nearby`, altNone:'No clinic of the same department is open nearby right now.', altEr:'Urgent? Find an emergency room', alt119:'If you have trouble breathing, chest pain, or feel faint, call 119 now.',
+    rep:'Is this clinic’s information wrong?', repSub:'Tell us on GitHub and we will fix it (GitHub account needed)',
+    idT:'Bring your ID to the clinic', idMore:'Original residence card or passport · no photos or copies · tap for details', idB:'To be treated with national health insurance, clinics must check who you are.', idOk:'Accepted ID', idOkL:'Alien registration card · Passport · Domestic residence report card · Permanent residence card · Korean ID card · Driver’s licence · Mobile ID · Health insurance card (paper or mobile)', idNo:'Photos or copies are not accepted.', idEx:'No check needed', idExL:'Under 19 · Emergency patients · Already checked at the same clinic within 6 months', idMiss:'Forgot it? Pay the full fee first, then go back with your ID within 14 days to get the difference refunded. Questions: NHIS 1577-1000 (interpreter: 1330)', idSrc:'Source: Ministry of Health and Welfare / NHIS identity-check rule for clinics (since May 2024)'},
+  fr:{sat:'Samedi', sun:'Dimanche', until:t=>`Ouvert · jusqu’à ${t}`, before:t=>`Pas encore ouvert · ouvre à ${t}`, ended:'Fermé pour aujourd’hui', tom:t=>`Ouvre demain à ${t}`, onDay:(d,t)=>`Ouvre ${d} à ${t}`, offWeek:'Aucun horaire cette semaine',
+    altT:'Cet établissement est fermé en ce moment', altSub:d=>`${d} ouverts maintenant, à proximité`, altNone:'Aucun établissement de cette spécialité n’est ouvert à proximité.', altEr:'Urgent ? Trouver les urgences', alt119:'En cas de difficulté à respirer, de douleur thoracique ou de malaise, appelez le 119.',
+    rep:'Ces informations sont-elles fausses ?', repSub:'Signalez-le sur GitHub et nous corrigerons (compte GitHub requis)',
+    idT:'Apportez une pièce d’identité', idMore:'Carte de résident ou passeport original · pas de photo ni copie · détails', idB:'Pour être soigné avec l’assurance maladie, l’établissement doit vérifier votre identité.', idOk:'Pièces acceptées', idOkL:'Carte de résident étranger · Passeport · Carte de résidence (Coréens de l’étranger) · Carte de résident permanent · Carte d’identité coréenne · Permis de conduire · Identité mobile · Carte d’assurance maladie (papier ou mobile)', idNo:'Les photos ou copies ne sont pas acceptées.', idEx:'Pas de vérification', idExL:'Moins de 19 ans · Urgence · Déjà vérifié dans le même établissement depuis moins de 6 mois', idMiss:'Oubliée ? Payez d’abord le tarif plein, puis revenez avec votre pièce dans les 14 jours pour être remboursé de la différence. Questions : NHIS 1577-1000 (interprète : 1330)', idSrc:'Source : ministère de la Santé / NHIS, vérification d’identité dans les établissements (depuis mai 2024)'}};
+const UPX = () => UPXT[S.lang];
+function nextOpen(h){
+  const now=seoulNow(), t=h.hrs&&h.hrs[now.day];
+  if(t&&now.hm>=t[0]&&now.hm<t[1]) return {open:true, text:UPX().until(fmtHM(t[1]))};
+  if(t&&now.hm<t[0]) return {open:false, text:UPX().before(fmtHM(t[0]))};
+  for(let k=1;k<=7;k++){ const d=(now.day+k)%7, v=h.hrs&&h.hrs[d]; if(v) return {open:false, text:k===1?UPX().tom(fmtHM(v[0])):UPX().onDay(RX().days[d],fmtHM(v[0]))}; }
+  return {open:false, text:UPX().offWeek};
+}
 function openTag(h){
   if(h.real && !h.hrsKnown) return `<span style="color:var(--sub);font-weight:500">${RX().noHrs}</span>`;
-  if(h.real) return h.open?`<span style="color:#1A7F4B;font-weight:700">${RX().open(h.close)}</span>`:`<span style="color:var(--sub);font-weight:700">${RX().closed}</span>`;
+  if(h.real){ const o=nextOpen(h); return `<span style="color:${o.open?'#1A7F4B':'var(--sub)'};font-weight:700">${esc(o.text)}</span>`; }
   return `<span style="color:${h.open?'#1A7F4B':'var(--sub)'};font-weight:700">${h.open?CX().open(h.close):CX().closed}</span>`;
 }
 function hoursTable(h){
@@ -425,7 +459,7 @@ if(window.REAL){
     H.push({real:true, id:o.id, ko:o.n, en:o.n, t:o.t, lv:o.lv, depts:o.d, st:o.st, exit:o.exit, walk:o.walk, lat:o.lat, lng:o.lng, ...px(o.lat,o.lng),
       addr:o.addr, tel:o.tel, doc:o.doc, hrs:o.h, hrsKnown:known, lunch:o.lunch, er:o.er,
       open: known ? !!(t && now.hm>=t[0] && now.hm<t[1]) : true, close: t?fmtHM(t[1]):'',
-      night:[1,2,3,4,5].some(i=>o.h[i]&&o.h[i][1]>=1900), weekend:!!(o.h[0]||o.h[6]),
+      night:[1,2,3,4,5].some(i=>o.h[i]&&o.h[i][1]>=1900), weekend:!!(o.h[0]||o.h[6]), sat:!!o.h[6], sun:!!o.h[0],
       wait:10+hsh%30, rate:0, rev:0, langs:[],
       floor:{ko:fl.startsWith('지하')?fl+'층':fl+'층',en:fl.startsWith('지하')?'B'+fl.replace('지하',''):fl+'F',fr:fl.startsWith('지하')?'sous-sol '+fl.replace('지하',''):(fl==='1'?'rez-de-chaussée':fl+'e étage')},
       room:{ko:'접수처',en:'the reception desk',fr:'l’accueil'},
@@ -450,7 +484,7 @@ function toH(o){
   const fl=o.fl||'1', h={real:true, id:o.id, ko:o.n, en:o.n, t:o.t, lv:o.lv, depts:o.d, st:o.st, exit:o.exit, walk:o.walk, lat:o.lat, lng:o.lng, x:0, y:0,
     addr:o.addr, tel:o.tel, doc:o.doc, hrs:hr, hrsKnown:known, lunch:o.lunch, er:o.er,
     open: known ? !!(t && now.hm>=t[0] && now.hm<t[1]) : true, close: t?fmtHM(t[1]):'',
-    night:[1,2,3,4,5].some(i=>hr[i]&&hr[i][1]>=1900), weekend:!!(hr[0]||hr[6]), wait:10+hsh%30, rate:0, rev:0, langs:[],
+    night:[1,2,3,4,5].some(i=>hr[i]&&hr[i][1]>=1900), weekend:!!(hr[0]||hr[6]), sat:!!hr[6], sun:!!hr[0], wait:10+hsh%30, rate:0, rev:0, langs:[],
     floor:{ko:fl+'층',en:fl.startsWith('지하')?'B'+fl.replace('지하',''):fl+'F',fr:fl.startsWith('지하')?'sous-sol '+fl.replace('지하',''):(fl==='1'?'rez-de-chaussée':fl+'e étage')},
     room:{ko:'접수처',en:'the reception desk',fr:'l’accueil'}, spec:{}};
   ['ko','en','fr'].forEach(l=>{ h.spec[l]=RXT[l].spec(h.depts.slice(0,3).map(d=>(DEPT[d]||DEPT.im)[l]).join(l==='ko'?'·':', '), h.doc); });
@@ -534,11 +568,14 @@ const Q = [
 
 // ===== State =====
 const nav = (navigator.language||'en').toLowerCase();
-const S = {lang: nav.startsWith('ko')?'ko':nav.startsWith('fr')?'fr':'en', onb:'splash', slide:0, here:'sinchon', perm:{loc:false,noti:false}, notis:[], fav:[], tk:null, qs:'', seg:1, banner:0, guide:null, showN:8, showN2:20, view:'home', draft:'', text:'', msgs:[], q:0, ans:{}, chatInput:'', top3:[], dept:null, level:1, recLevel:1, lvWhy:'mild', langOnly:true, sort:'rec', f:{open:false,night:false,weekend:false,er:false}, mode:'now', ticket:null, hosp:null, routeFor:null, showDeid:{}, day:'today', time:null, history:[], flag:null};
+const S = {lang: nav.startsWith('ko')?'ko':nav.startsWith('fr')?'fr':'en', onb:'splash', slide:0, here:'sinchon', perm:{loc:false,noti:false}, notis:[], fav:[], tk:null, qs:'', seg:1, banner:0, guide:null, showN:8, showN2:20, view:'home', draft:'', text:'', msgs:[], q:0, ans:{}, chatInput:'', top3:[], dept:null, level:1, recLevel:1, lvWhy:'mild', langOnly:true, sort:'rec', f:{open:false,night:false,weekend:false,sat:false,sun:false,er:false}, mode:'now', ticket:null, hosp:null, routeFor:null, showDeid:{}, day:'today', time:null, history:[], flag:null, profiles:[], who:'', famName:'', famAge:null};
 // ===== Saved on this device: consultation history, saved clinics, check-in (localStorage) =====
 // Each saved clinic / check-in keeps a small copy of the HIRA record, so it still shows after a reload
 // even when its district file is not loaded (e.g. the base point is now elsewhere in Seoul).
 const STORE_KEY='pds.v1';
+// Family profiles: a nickname and an age group only. They pre-fill the age question of the consultation.
+const FAM_AGES=['kid','adult','senior'], FAM_MAX=6, FAM_MAXLEN=20;
+const famOf=id=>S.profiles.find(p=>p.id===id)||null;
 let storeLast='', storeOk=true;
 const savedH={};
 function toO(h){ return {id:h.id, n:h.ko, t:h.t, lv:h.lv, d:h.depts, st:h.st, exit:h.exit, walk:h.walk, lat:h.lat, lng:h.lng, addr:h.addr, tel:h.tel, doc:h.doc, h:h.hrsKnown?h.hrs:null, lunch:h.lunch, er:h.er, fl:(h.floor&&h.floor.ko||'1층').replace(/층$/,'')}; }
@@ -546,7 +583,7 @@ function saveState(){
   if(!storeOk) return;
   const keep=new Set(S.fav.concat(S.tk?[S.tk.hosp]:[])), hs={};
   keep.forEach(id=>{ const h=H.find(x=>x.id===id); if(h&&h.real) hs[id]=toO(h); else if(savedH[id]) hs[id]=savedH[id]; });
-  const data={v:1, history:S.history.slice(0,50).map(x=>({when:x.when.toISOString(), text:x.text, dept:x.dept, lv:x.lv})), fav:S.fav, tk:S.tk, hs};
+  const data={v:1, history:S.history.slice(0,50).map(x=>({when:x.when.toISOString(), text:x.text, dept:x.dept, lv:x.lv, who:x.who||undefined})), fav:S.fav, tk:S.tk, hs, prof:S.profiles};
   const str=JSON.stringify(data); if(str===storeLast) return;
   try{ localStorage.setItem(STORE_KEY,str); storeLast=str; }catch(err){ storeOk=false; }
 }
@@ -557,13 +594,14 @@ function loadState(){
   const okId=id=>typeof id==='string'&&id.length<80;
   if(data.hs&&typeof data.hs==='object') Object.values(data.hs).forEach(o=>{ if(o&&okId(o.id)&&Array.isArray(o.d)&&typeof o.lat==='number'&&typeof o.lng==='number'&&typeof o.n==='string') savedH[o.id]=o; });
   const known=id=>H.some(x=>x.id===id)||!!savedH[id];
-  if(Array.isArray(data.history)) S.history=data.history.filter(x=>x&&DEPT[x.dept]&&LV[x.lv]&&typeof x.text==='string'&&!isNaN(new Date(x.when))).slice(0,50).map(x=>({when:new Date(x.when), text:x.text, dept:x.dept, lv:x.lv}));
+  if(Array.isArray(data.history)) S.history=data.history.filter(x=>x&&DEPT[x.dept]&&LV[x.lv]&&typeof x.text==='string'&&!isNaN(new Date(x.when))).slice(0,50).map(x=>({when:new Date(x.when), text:x.text, dept:x.dept, lv:x.lv, who:typeof x.who==='string'?x.who.slice(0,FAM_MAXLEN):''}));
+  if(Array.isArray(data.prof)) S.profiles=data.prof.filter(p=>p&&okId(p.id)&&typeof p.name==='string'&&p.name.trim()&&FAM_AGES.includes(p.age)).slice(0,FAM_MAX).map(p=>({id:p.id, name:p.name.trim().slice(0,FAM_MAXLEN), age:p.age}));
   if(Array.isArray(data.fav)) S.fav=[...new Set(data.fav.filter(id=>okId(id)&&known(id)))];
   const tk=data.tk; if(tk&&okId(tk.hosp)&&known(tk.hosp)&&DEPT[tk.dept]&&typeof tk.no==='string'&&Number.isFinite(tk.ahead)&&Number.isFinite(tk.start)&&tk.start>0){ S.tk={hosp:tk.hosp, dept:tk.dept, no:tk.no.slice(0,12), ahead:Math.max(0,Math.min(tk.ahead,tk.start)), start:tk.start}; S.ticket=S.tk.no; }
   S.fav.concat(S.tk?[S.tk.hosp]:[]).forEach(needSaved);
 }
 function needSaved(id){ if(H.some(x=>x.id===id)||!savedH[id]) return; injectedH.add(id); H.push(toH(savedH[id])); }
-function clearSaved(){ S.history=[]; S.fav=[]; S.tk=null; S.ticket=null; Object.keys(savedH).forEach(k=>delete savedH[k]); storeLast=''; try{ localStorage.removeItem(STORE_KEY); }catch(err){} }
+function clearSaved(){ S.history=[]; S.fav=[]; S.tk=null; S.ticket=null; S.profiles=[]; S.who=''; Object.keys(savedH).forEach(k=>delete savedH[k]); storeLast=''; try{ localStorage.removeItem(STORE_KEY); }catch(err){} }
 const T = () => TX[S.lang];
 const L = o => o[S.lang] || o.en;
 const nm = h => S.lang==='ko' ? h.ko : h.en;
@@ -666,15 +704,18 @@ function careLevel(){
   if(S.ans.age==='senior' && S.ans.fever==='high') return [2,'elder'];
   return [1,'mild'];
 }
-function questions(){ return Q.filter(q => (!q.when || q.when.test(S.text)) && (!q.foreign || S.lang!=='ko')); }
+function questions(){ return Q.filter(q => (!q.when || q.when.test(S.text)) && (!q.foreign || S.lang!=='ko') && !(q.key==='age' && S.preAge)); }
 function optLabel(q,id,lang){ const o=q.o.find(x=>x[0]===id); return o ? (o[1][lang]||o[1].en) : id; }
 
 function startConsult(text){
   const d=deid(text);
-  Object.assign(S,{text, msgs:[], q:0, ans:{}, hosp:null, time:null, routeFor:null, showDeid:{}, meds:'', awaitMeds:false, ticket:null, mode:'now'});
+  const pf=famOf(S.who);
+  Object.assign(S,{text, msgs:[], q:0, ans:{}, hosp:null, time:null, routeFor:null, showDeid:{}, meds:'', awaitMeds:false, ticket:null, mode:'now', preAge:pf?{name:pf.name, age:pf.age}:null});
+  if(pf) S.ans.age=pf.age;
   S.msgs.push({who:'me', text, sent:d.text, found:d.found});
   const f=redFlag(text); if(f){ S.flag=f; S.view='emergency'; return; }
   S.msgs.push({who:'ai', text:T().thanks});
+  if(pf) S.msgs.push({who:'ai', prof:true});
   S.msgs.push({who:'ai', qi:0});
   S.view='chat';
 }
@@ -694,7 +735,7 @@ function finish(){
   [S.recLevel,S.lvWhy]=careLevel(); S.level=S.recLevel;
   S.langOnly=false; S.sort='rec'; S.showN=8;
   S.view='result';
-  S.history.unshift({when:new Date(), text:deid(S.text).text, dept:S.dept, lv:S.recLevel});
+  S.history.unshift({when:new Date(), text:deid(S.text).text, dept:S.dept, lv:S.recLevel, who:S.preAge?S.preAge.name:''});
 }
 function ranked(dept, level){
   const me=S.lang;
@@ -721,10 +762,10 @@ function reasonText(h){
 // ===== Render =====
 const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function langSwitch(){ return `<div class="langs" role="group" aria-label="Language">${['ko','en','fr'].map(l=>`<button class="${S.lang===l?'on':''}" data-lang="${l}">${l.toUpperCase()}</button>`).join('')}</div>`; }
-function head(title, back){ return `<div class="head">${back?`<button class="icon" data-act="back" aria-label="Back">${I.back}</button>`:'<span style="width:44px"></span>'}<span class="t">${title}</span>${langSwitch()}</div>`; }
+function langSwitch(){ return `<div class="langs" role="group" aria-label="${A11().lang}">${['ko','en','fr'].map(l=>`<button class="${S.lang===l?'on':''}" data-lang="${l}">${l.toUpperCase()}</button>`).join('')}</div>`; }
+function head(title, back){ return `<div class="head">${back?`<button class="icon" data-act="back" aria-label="${A11().back}">${I.back}</button>`:'<span style="width:44px"></span>'}<span class="t" id="vt" tabindex="-1">${title}</span>${langSwitch()}</div>`; }
 function tabs(){ const t=(id,ic)=>`<button class="tab ${S.tab===id?'on':''}" data-tab="${id}">${I[ic]}<span>${T()[id]}</span></button>`; return `<nav class="tabs">${t('consult','steth')}${t('history','clock')}${t('profile','user')}</nav>`; }
-function lines(st){ return STN[st].lines.map(l=>`<span class="line" style="background:${LINE[l].c}">${esc(L(LINE[l]))}</span>`).join(''); }
+function lines(st){ return STN[st].lines.map(l=>`<span class="line" style="background:${LINE[l].c};color:${onColor(LINE[l].c)}">${esc(L(LINE[l]))}</span>`).join(''); }
 function hosCard(h,i,showWhy){
   const me=S.lang;
   return `<div class="card hcard" style="${h.open?'':'opacity:.6'}${S.hosp===h.id?';border-color:var(--accent)':''}">
@@ -773,7 +814,7 @@ function drawNaverMap(){
 }
 function mapView(list){
   mapList=list;
-  if(naverReady) return `<div class="map" id="nmap" aria-label="NAVER map"></div>`;
+  if(naverReady) return `<div class="map" id="nmap" role="region" aria-label="${A11().nmap}"></div>`;
   // drawn fallback map: fit to the shown places and the chosen station, real coordinates
   const pts=list.slice(0,30).filter(h=>h.lat), c=basePt();
   if(!pts.length||!c.lat) return '';
@@ -784,7 +825,7 @@ function mapView(list){
   const line=(keys,col,w)=>`<polyline points="${keys.map(k=>P(STN[k].lat,STN[k].lng).join(',')).join(' ')}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" opacity=".8"/>`;
   const L2=[{k:'x',lat:37.5491,lng:126.9040}].concat(['hapjeong','hongik','sinchon','ewha'].map(k=>({k,lat:STN[k].lat,lng:STN[k].lng})),[{k:'y',lat:37.5577,lng:126.9562}]);
   const l2=`<polyline points="${L2.map(o=>P(o.lat,o.lng).join(',')).join(' ')}" stroke="#00A84D" stroke-width="5" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity=".75"/>`;
-  return `<div class="map" role="img" aria-label="Map (simplified)">
+  return `<div class="map" role="group" aria-label="${A11().smap}">
     <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0">${l2}${line(['hongik','sogang'],'#5FA98E',4)}${line(['hapjeong','hapjeong'],'#CD7C2F',4)}</svg>
     ${Object.entries(STN).map(([k,st])=>[k,st,P(st.lat,st.lng)]).filter(([k,st,[x,y]])=>x>2&&x<98&&y>2&&y<98).sort((a,b)=>metersBetween(a[1].lat,a[1].lng,c.lat,c.lng)-metersBetween(b[1].lat,b[1].lng,c.lat,c.lng)).slice(0,8).map(([k,st,[x,y]])=>`<span class="stn" style="left:${x}%;top:${y}%"><i style="background:${LINE[st.lines[0]].c}"></i>${esc(stName(k))}</span>`).join('')}
     ${pts.map((h,i)=>{ const [x,y]=P(h.lat,h.lng); return (i<3||S.hosp===h.id)?`<button class="pin ${S.hosp===h.id?'on':''}" data-pin="${h.id}" style="left:${x}%;top:${y}%">${esc(nm(h))}</button>`:`<button class="dot" data-pin="${h.id}" style="left:${x}%;top:${y}%" aria-label="${esc(nm(h))}"></button>`; }).join('')}
@@ -958,8 +999,36 @@ const NX = {
  }
 };
 const N = () => NX[S.lang];
+// ===== Add to home screen (PWA) =====
+const PWX = {
+  ko:{t:'홈 화면에 추가', p:'홈 화면에 아이콘을 두면 주소를 치지 않고 앱처럼 바로 열 수 있어요.', btn:'홈 화면에 추가하기', done:'홈 화면에 추가했어요.', inApp:'지금 홈 화면 아이콘으로 열려 있어요.',
+    ios:'Safari 아래쪽(아이패드는 위쪽)의 공유 버튼 □↑을 누르고 ‘홈 화면에 추가’를 고르세요.', other:'브라우저 메뉴(⋮ 또는 ⋯)에서 ‘홈 화면에 추가’나 ‘앱 설치’를 고르세요. 브라우저에 따라 이 메뉴가 없을 수도 있어요.',
+    off:'한 번 연 화면과 구 데이터는 인터넷이 끊겨도 열려요. 네이버 지도는 인터넷이 있어야 보여요.'},
+  en:{t:'Add to home screen', p:'Put an icon on your home screen to open the app directly, without typing the address.', btn:'Add to home screen', done:'Added to your home screen.', inApp:'You opened this from your home screen icon.',
+    ios:'In Safari, tap the Share button □↑ at the bottom (top on iPad), then choose “Add to Home Screen”.', other:'Open your browser menu (⋮ or ⋯) and choose “Add to Home screen” or “Install app”. Some browsers do not have this option.',
+    off:'Screens and district data you have already opened also work without internet. NAVER Map needs internet.'},
+  fr:{t:'Ajouter à l’écran d’accueil', p:'Placez une icône sur votre écran d’accueil pour ouvrir l’app directement, sans taper l’adresse.', btn:'Ajouter à l’écran d’accueil', done:'Ajoutée à votre écran d’accueil.', inApp:'Vous l’avez ouverte depuis l’icône de l’écran d’accueil.',
+    ios:'Dans Safari, touchez le bouton Partager □↑ en bas (en haut sur iPad), puis «\u00a0Sur l’écran d’accueil\u00a0».', other:'Ouvrez le menu du navigateur (⋮ ou ⋯) et choisissez «\u00a0Ajouter à l’écran d’accueil\u00a0» ou «\u00a0Installer l’application\u00a0». Certains navigateurs n’ont pas cette option.',
+    off:'Les écrans et les données d’arrondissement déjà ouverts fonctionnent aussi sans internet. NAVER Map a besoin d’internet.'}
+};
+const PW = () => PWX[S.lang];
+let installEvt=null, installDone=false;
+const isStandalone = () => { try{ return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches) || navigator.standalone===true; }catch(err){ return false; } };
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+const swOk = () => 'serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1');
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt=e; if(S.view==='more'&&!S.onb) render(); });
+window.addEventListener('appinstalled', () => { installEvt=null; installDone=true; if(S.view==='more'&&!S.onb) render(); });
+if(swOk()){ window.addEventListener('load', () => { try{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(err){} }); }
+function installCard(){
+  let body;
+  if(isStandalone()) body=`<p class="sub" style="margin-top:6px">${PW().inApp}</p>`;
+  else if(installDone) body=`<p class="sub" role="status" style="margin-top:6px;color:var(--ink)">${PW().done}</p>`;
+  else if(installEvt) body=`<p class="sub" style="margin-top:6px">${PW().p}</p><button class="big" data-act="install" style="width:100%;margin-top:10px">${PW().btn}</button>`;
+  else body=`<p class="sub" style="margin-top:6px">${PW().p}</p><p style="margin-top:8px;font-size:13.5px">${isIOS()?PW().ios:PW().other}</p>`;
+  return `<div class="card" id="install"><h2>${PW().t}</h2>${body}${swOk()?`<p class="sub" style="margin-top:8px;font-size:12.5px">${PW().off}</p>`:''}</div>`;
+}
 const TAB_OF = {place:'home',home:'home',nearby:'home',pharm:'home',guide:'home',noti:'home',start:'consult',chat:'consult',result:'consult',emergency:'home',book:'consult',done:'consult',ask:'consult',mine:'mine',more:'more',hos:'home'};
-function tabs4(){ const cur=TAB_OF[S.view]||'home'; const t=(id,ic,lab)=>`<button class="tab ${cur===id?'on':''}" data-tab="${id}">${ic}<span>${lab}</span></button>`; return `<nav class="tabs tabs4">${t('home',DI.home,N().tHome)}${t('consult',I.steth,N().tConsult)}${t('mine',DI.doc,N().tMine)}${t('more',DI.more,N().tMore)}</nav>`; }
+function tabs4(){ const cur=S.view==='fam'?(S.famBack==='start'?'consult':'more'):(TAB_OF[S.view]||'home'); const t=(id,ic,lab)=>`<button class="tab ${cur===id?'on':''}" data-tab="${id}">${ic}<span>${lab}</span></button>`; return `<nav class="tabs tabs4">${t('home',DI.home,N().tHome)}${t('consult',I.steth,N().tConsult)}${t('mine',DI.doc,N().tMine)}${t('more',DI.more,N().tMore)}</nav>`; }
 const basePt = () => (S.here==='me'&&S.me) ? S.me : (STN[S.here]||STN.sinchon);
 const distTo = h => { const b=basePt(); return (h.lat&&b.lat) ? Math.max(1,Math.round(metersBetween(h.lat,h.lng,b.lat,b.lng)/75)) : h.walk + (h.st===S.here?0:8); };
 function locate(cb){ if(!navigator.geolocation){ S.geoErr='unsupported'; cb&&cb(); return; } navigator.geolocation.getCurrentPosition(pos=>{ S.me={lat:pos.coords.latitude,lng:pos.coords.longitude}; S.meFar = !inSeoul(S.me); S.here = S.meFar ? 'sinchon' : 'me'; S.geoErr=null; cb&&cb(); }, ()=>{ S.geoErr='denied'; cb&&cb(); }, {enableHighAccuracy:true, timeout:8000, maximumAge:60000}); }
@@ -972,7 +1041,7 @@ function illo(i){
   return `<svg class="ill" viewBox="0 0 210 170" aria-hidden="true"><rect x="40" y="36" width="130" height="86" rx="14" fill="${B}"/><rect x="56" y="56" width="98" height="9" rx="4.5" fill="#fff"/><rect x="56" y="74" width="74" height="9" rx="4.5" fill="#fff" opacity=".7"/><rect x="56" y="92" width="86" height="9" rx="4.5" fill="#fff" opacity=".7"/><rect x="40" y="130" width="130" height="5" rx="2.5" fill="${R}" opacity=".85"/><text x="150" y="58" font-size="14" fill="#fff" font-weight="700">가</text></svg>`;
 }
 function vOnb(){
-  if(S.onb==='splash') return `<button class="splash" data-onb="lang" aria-label="Start">
+  if(S.onb==='splash') return `<button class="splash" data-onb="lang" aria-label="${A11().start}">
     <div class="sflag"><i></i><i></i><i></i></div>
     <div class="smid">${EM('hospital',96)}<h1>Parcours de soins</h1><p>${({ko:'건강 상담부터 맞춤 병원 추천까지',en:'From a health check to the right clinic for you',fr:'Du bilan de santé au bon médecin pour vous'})[S.lang]}</p></div>
     <small>${({ko:'화면을 누르면 시작해요',en:'Tap to start',fr:'Touchez pour commencer'})[S.lang]}</small></button>`;
@@ -999,13 +1068,13 @@ function hRow(h){ return `<div class="hrow"><div class="thumb">${facade(h.ko+h.e
   <span class="meta">${openTag(h)}</span>
   <span class="meta"><span>${N().walkMin(distTo(h))}</span><span>·</span>${lines(h.st)}<span>${esc(stName(h.st))}</span></span>
   <span class="meta">${h.real?`<span>${esc((S.view==='nearby'&&S.dept&&S.dept!=='all'&&h.depts.includes(S.dept)?[S.dept].concat(h.depts.filter(x=>x!==S.dept)):h.depts).slice(0,3).map(d=>L(DEPT[d]||DEPT.im)).join(' · '))}</span>${h.doc?`<span>·</span><span>${RX().docs(h.doc)}</span>`:''}`:`<span class="star">★ ${h.rate.toFixed(1)}</span><span>(${h.rev})</span><span>·</span><span>${esc(L(DEPT[h.depts[0]]))}</span>`}</span></button>
-  <button class="heart ${S.fav.includes(h.id)?'on':''}" data-fav="${h.id}" aria-label="♥">${S.fav.includes(h.id)?DI.heartF:DI.heart}</button></div>`; }
+  <button class="heart ${S.fav.includes(h.id)?'on':''}" data-fav="${h.id}" aria-label="${esc(A11().save(nm(h)))}" aria-pressed="${S.fav.includes(h.id)}">${S.fav.includes(h.id)?DI.heartF:DI.heart}</button></div>`; }
 function vHome2(){
   const b=N().banners[S.banner]; const bg=['var(--accentBg)','var(--soft)','#FFF7E6'][S.banner];
   const near=H.filter(h=>h.lv===1).sort((a,c)=>(a.open?0:50)+distTo(a)-((c.open?0:50)+distTo(c))).slice(0,4);
   const depts=['all','peds','ent','im','gi','derm','eye','ortho','uro','neuro','surg','resp'];
   return `${topBar()}<div class="body">
-    <label class="search">${DI.search}<input id="q" placeholder="${esc(N().searchPh)}" value="${esc(S.qs)}" aria-label="search"></label>
+    <label class="search">${DI.search}<input id="q" placeholder="${esc(N().searchPh)}" value="${esc(S.qs)}" aria-label="${esc(N().searchPh)}"></label>
     <div class="tiles">
       <button class="tile big" data-tab="consult"><span>${N().aiT}<small>${N().aiSub}</small></span><span style="align-self:flex-end;display:flex;gap:2px;align-items:flex-end">${EM('speech',34)}${EM('doctor',58)}</span></button>
       ${[['open','fOpen','clock'],['night','fNight','moon'],['weekend','fWeekend','cal'],['er','fEr','amb']].map(([k,l,e])=>`<button class="tile" data-quick="${k}">${X()[l]}<span style="align-self:flex-end">${EM(e,30)}</span></button>`).join('')}
@@ -1024,21 +1093,37 @@ function vHome2(){
     <p class="foot">${RX().src}</p>
   </div>${tabs4()}`;
 }
+// ===== Search query → department + time filters + leftover name words =====
+const QDEPT=[ // longer words first so "소아청소년과" wins over "소아"; each word maps to one department
+  ['소아청소년과','peds'],['소아과','peds'],['소아','peds'],['어린이','peds'],['아기','peds'],['아이','peds'],['pediatrician','peds'],['pediatrics','peds'],['pediatric','peds'],['children','peds'],['child','peds'],['kids','peds'],['baby','peds'],['pédiatre','peds'],['pédiatrie','peds'],['enfant','peds'],['bébé','peds'],
+  ['이비인후과','ent'],['이비인후','ent'],['ent','ent'],['orl','ent'],['호흡기내과','resp'],['호흡기','resp'],['pulmonology','resp'],['pneumologie','resp'],['소화기내과','gi'],['소화기','gi'],['gastro','gi'],
+  ['정형외과','ortho'],['정형','ortho'],['orthopedic','ortho'],['orthopédie','ortho'],['피부과','derm'],['피부','derm'],['dermatolog','derm'],['비뇨의학과','uro'],['비뇨기과','uro'],['비뇨','uro'],['urolog','uro'],
+  ['안과','eye'],['ophthalmolog','eye'],['ophtalmolog','eye'],['eye','eye'],['신경과','neuro'],['neurolog','neuro'],['내과','im'],['internal medicine','im'],['médecine interne','im'],['외과','surg'],['surgery','surg'],['chirurgie','surg']];
+const QFILT=[['야간','night'],['밤','night'],['night','night'],['late','night'],['soir','night'],['nuit','night'],['nocturne','night'],['주말','weekend'],['토요일','sat'],['일요일','sun'],['saturday','sat'],['sunday','sun'],['weekend','weekend'],['week-end','weekend'],['samedi','sat'],['dimanche','sun'],
+  ['응급','er'],['emergency','er'],['urgence','er'],['지금','open'],['진료 중','open'],['open now','open'],['open','open'],['ouvert','open']];
+const QSTOP=new Set(['진료하는','진료','하는','병원','의원','병원을','의원을','찾기','찾아','찾아줘','근처','가까운','추천','좋은','잘하는','곳','데','hospital','clinic','near','me','the','a','an','for','at','in','hôpital','clinique','près','de','du','la','le','les','un','une','des']);
+function parseQ(q){
+  let rest=q, dept=null; const f=[];
+  for(const [w,k] of QDEPT){ if(rest.includes(w)){ if(!dept) dept=k; rest=rest.split(w).join(' '); } }
+  for(const [w,k] of QFILT){ if(rest.includes(w)){ if(!f.includes(k)) f.push(k); rest=rest.split(w).join(' '); } }
+  return {dept, f, rest:rest.split(/[\s,.?!·]+/).filter(w=>w&&!QSTOP.has(w)&&!/하는$|하고$/.test(w)).join(' ')};
+}
 function vNearby2(){
-  const d=S.dept||'all'; const q=S.qs.trim().toLowerCase();
+  const q=S.qs.trim().toLowerCase(); let pq=null;
+  if(q){ pq=parseQ(q);
+    if(S._pq!==q){ S._pq=q; if(pq.dept) S.dept=pq.dept; pq.f.forEach(k=>{ S.f[k]=true; }); } }  // apply once per new query; chips stay changeable afterwards
+  const d=S.dept||'all';
   let list=H.filter(h=>d==='all'||hasDept(h,d));
-  if(q){ const qd=Object.keys(DEPT).filter(k=>['ko','en','fr'].some(l=>DEPT[k][l].toLowerCase().includes(q)));
-    const qf={야간:'night',night:'night',soir:'night',nocturne:'night',주말:'weekend',weekend:'weekend','week-end':'weekend',응급:'er',emergency:'er',urgence:'er'};
-    Object.entries(qf).forEach(([w,f])=>{ if(q.includes(w)) S.f[f]=true; });
-    const hit=list.filter(h=>h.ko.toLowerCase().includes(q)||h.en.toLowerCase().includes(q)||h.depts.some(x=>qd.includes(x)));
+  if(pq&&pq.rest){ const words=pq.rest.split(/\s+/).filter(w=>w.length>1);
+    const hit=list.filter(h=>words.some(w=>h.ko.toLowerCase().includes(w)||h.en.toLowerCase().includes(w)));
     if(hit.length) list=hit; }
-  ['open','night','weekend','er'].forEach(f=>{ if(S.f[f]) list=list.filter(h=>h[f]); });
+  ['open','night','weekend','sat','sun','er'].forEach(f=>{ if(S.f[f]) list=list.filter(h=>h[f]); });
   let farOnly=false; { const near=list.filter(h=>distTo(h)<=40); if(near.length) list=near; else if(list.length) farOnly=true; }
   const fit=h=> d==='all'?0:(h.depts[0]===d?0:(h.depts.indexOf(d)<3?6:14));
   list=list.sort((a,c)=>(a.open?0:50)+distTo(a)+fit(a)-((c.open?0:50)+distTo(c)+fit(c)));
   return `${head(q?esc(N().searchRes(S.qs.trim())):T().nearTitle,true)}<div class="body">
     <div class="chips" style="flex-wrap:nowrap;overflow-x:auto">${['all','im','ent','gi','ortho','derm','uro','eye','peds','neuro','surg'].map(x=>`<button class="chip ${d===x?'on':''}" data-near="${x}" style="flex:none">${x==='all'?N().all:esc(L(DEPT[x]))}</button>`).join('')}</div>
-    <div class="chips">${[['open','fOpen'],['night','fNight'],['weekend','fWeekend'],['er','fEr']].map(([k,lab])=>`<button class="chip ${S.f[k]?'on':''}" data-filt="${k}" aria-pressed="${S.f[k]}">${X()[lab]}</button>`).join('')}</div>
+    <div class="chips">${[['open',X().fOpen],['night',X().fNight],['sat',UPX().sat],['sun',UPX().sun],['er',X().fEr]].concat(S.f.weekend?[['weekend',X().fWeekend]]:[]).map(([k,lab])=>`<button class="chip ${S.f[k]?'on':''}" data-filt="${k}" aria-pressed="${S.f[k]}">${lab}</button>`).join('')}</div>
     ${mapView(list)}
     <div class="sechead"><span class="sub">${RX().count(list.length)} · ${S.here==='me'?GX().meNear:esc(N().near(stName(S.here)))}</span><button data-act="loc">${PX().title} ›</button></div>
     ${d!=='all'?parentNote(d):''}
@@ -1060,12 +1145,66 @@ function hosDetail(h){
     ${S.routeFor===h.id?routeList(h):''}</div>`;
 }
 // ===== Hospital detail screen (own view) =====
+const FAMT = {
+  ko:{title:'가족 프로필', who:'누구의 증상인가요?', ask:'선택 안 함', add:'+ 가족 추가', moreP:'자주 상담하는 가족을 별명과 나이대로 저장해 두면, 상담에서 나이대 질문을 건너뛰어요. 이름 대신 별명을 써 주세요.', manage:'가족 프로필 관리',
+    cnt:n=>`가족 프로필 ${n}개`, none:'아직 저장한 프로필이 없어요.', name:'별명', namePh:'예: 엄마, 첫째', age:'나이대', save:'프로필 저장', del:n=>`${n} 삭제`, saved:n=>`‘${n}’ 프로필을 저장했어요.`, deleted:n=>`‘${n}’ 프로필을 삭제했어요.`,
+    full:n=>`프로필은 ${n}개까지 저장할 수 있어요.`, dup:'같은 별명이 이미 있어요.', note:'별명과 나이대만 이 브라우저에 저장돼요. 서버로 보내지 않고, 더보기 > ‘저장된 정보 모두 삭제’로 지울 수 있어요.',
+    kid:'어린이', adult:'성인', senior:'어르신', pre:(n,a)=>`‘${n}’ 프로필로 나이대를 채웠어요: ${a}. 다르면 상담 시작 화면에서 ‘선택 안 함’을 고르세요.`, using:(n,a)=>`${n}(${a})의 상담으로 진행해요. 나이대 질문은 건너뛰어요.`},
+  en:{title:'Family profiles', who:'Who is this for?', ask:'Not set', add:'+ Add family member', moreP:'Save the people you often check for with a nickname and age group, and the consultation will skip the age question. Use a nickname, not a full name.', manage:'Manage family profiles',
+    cnt:n=>n===1?'1 family profile':`${n} family profiles`, none:'No profiles saved yet.', name:'Nickname', namePh:'e.g. Mum, Leo', age:'Age group', save:'Save profile', del:n=>`Delete ${n}`, saved:n=>`Profile “${n}” saved.`, deleted:n=>`Profile “${n}” deleted.`,
+    full:n=>`You can save up to ${n} profiles.`, dup:'That nickname is already used.', note:'Only the nickname and age group are stored, in this browser. Nothing is sent to a server. Delete them any time with More > “Delete all saved data”.',
+    kid:'Child', adult:'Adult', senior:'Older adult', pre:(n,a)=>`Age group filled in from the profile “${n}”: ${a}. If that is wrong, choose “Not set” on the consultation start screen.`, using:(n,a)=>`This consultation is for ${n} (${a}). The age question will be skipped.`},
+  fr:{title:'Profils de la famille', who:'Pour qui ?', ask:'Non précisé', add:'+ Ajouter un proche', moreP:'Enregistrez les proches pour qui vous consultez souvent avec un surnom et une tranche d’âge : la consultation sautera la question de l’âge. Utilisez un surnom, pas un nom complet.', manage:'Gérer les profils',
+    cnt:n=>n===1?'1 profil de la famille':`${n} profils de la famille`, none:'Aucun profil enregistré.', name:'Surnom', namePh:'ex. Maman, Léo', age:'Tranche d’âge', save:'Enregistrer le profil', del:n=>`Supprimer ${n}`, saved:n=>`Profil « ${n} » enregistré.`, deleted:n=>`Profil « ${n} » supprimé.`,
+    full:n=>`Vous pouvez enregistrer jusqu’à ${n} profils.`, dup:'Ce surnom existe déjà.', note:'Seuls le surnom et la tranche d’âge sont enregistrés, dans ce navigateur. Rien n’est envoyé à un serveur. Supprimez-les quand vous voulez via Plus > « Tout supprimer ».',
+    kid:'Enfant', adult:'Adulte', senior:'Senior', pre:(n,a)=>`Tranche d’âge reprise du profil « ${n} » : ${a}. Si ce n’est pas la bonne, choisissez « Non précisé » sur l’écran de départ de la consultation.`, using:(n,a)=>`Consultation pour ${n} (${a}). La question de l’âge sera sautée.`}
+};
+const FM = () => FAMT[S.lang];
+const famAgeL = a => `${FM()[a]} · ${optLabel(Q.find(x=>x.key==='age'),a,S.lang)}`;
+const famReady = () => !!(S.famName.trim() && FAM_AGES.includes(S.famAge) && S.profiles.length<FAM_MAX);
+function famSave(){
+  const name=S.famName.trim().slice(0,FAM_MAXLEN);
+  if(S.profiles.some(p=>p.name.toLowerCase()===name.toLowerCase())){ S.famMsg=FM().dup; return; }
+  const id='p'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
+  S.profiles.push({id, name, age:S.famAge}); S.famName=''; S.famAge=null; S.famMsg=FM().saved(name);
+  if(S.famBack==='start') { S.who=id; S.view='start'; }
+}
+function whoPicker(){
+  const pf=famOf(S.who);
+  return `<div role="group" aria-label="${esc(FM().who)}"><span class="sub" style="display:block;margin-bottom:6px">${FM().who}</span>
+    <div class="chips"><button class="chip ${pf?'':'on'}" data-who="" aria-pressed="${!pf}" style="min-height:44px">${FM().ask}</button>${S.profiles.map(p=>`<button class="chip ${S.who===p.id?'on':''}" data-who="${esc(p.id)}" aria-pressed="${S.who===p.id}" style="min-height:44px">${esc(p.name)} · ${FM()[p.age]}</button>`).join('')}${S.profiles.length<FAM_MAX?`<button class="chip" data-act="fam" style="min-height:44px">${FM().add}</button>`:''}</div>
+    ${pf?`<p class="sub" style="margin-top:6px;font-size:12.5px">${esc(FM().using(pf.name,famAgeL(pf.age)))}</p>`:''}</div>`;
+}
+function vFam(){
+  const full=S.profiles.length>=FAM_MAX;
+  return `${head(FM().title,true)}<div class="body">
+    <p class="sub">${FM().moreP}</p>
+    ${S.famMsg?`<p role="status" style="font-size:14px">${esc(S.famMsg)}</p>`:''}
+    ${S.profiles.length?`<div>${S.profiles.map(p=>`<div class="card" style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span style="flex:1"><b style="display:block;font-size:15px">${esc(p.name)}</b><span class="sub" style="font-size:12.5px">${esc(famAgeL(p.age))}</span></span><button class="big ghost" data-famdel="${esc(p.id)}" aria-label="${esc(FM().del(p.name))}" style="flex:none;width:auto;min-height:44px;padding:0 16px">${S.lang==='ko'?'삭제':S.lang==='fr'?'Supprimer':'Delete'}</button></div>`).join('')}</div>`:`<p class="sub">${FM().none}</p>`}
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      ${full?`<p class="sub">${FM().full(FAM_MAX)}</p>`:`<label for="famname" class="sub">${FM().name}</label>
+      <label class="search"><input id="famname" maxlength="${FAM_MAXLEN}" autocomplete="off" placeholder="${esc(FM().namePh)}" value="${esc(S.famName)}"></label>
+      <span class="sub" id="famagel">${FM().age}</span>
+      <div class="chips" role="group" aria-labelledby="famagel">${FAM_AGES.map(a=>`<button class="chip ${S.famAge===a?'on':''}" data-famage="${a}" aria-pressed="${S.famAge===a}" style="min-height:44px">${esc(famAgeL(a))}</button>`).join('')}</div>
+      <button class="big" data-act="famsave" ${famReady()?'':'disabled'}>${FM().save}</button>`}
+    </div>
+    <p class="foot">${FM().note}</p>
+  </div>${tabs4()}`;
+}
 const HDT = {
   ko:{romNote:'', title:'병원 정보', detail:'자세히 보기', hours:'진료시간', today:'오늘', lunch:'점심시간', noLunch:'점심시간 정보 없음', depts:'진료과', doctors:'의사 수', docN:n=>`${n}명`, docUnk:'정보 없음', addr:'주소', loc:'위치', subway:'지하철로 가기', call:'전화하기', noTel:'전화번호가 공공데이터에 없어요', copy:'주소 복사', copied:'복사했어요', hrsNote:'공휴일이나 사정에 따라 바뀔 수 있어요. 가기 전에 전화로 확인하세요.', noHrsNote:'이 병원은 진료시간이 공공데이터에 없어요. 가기 전에 전화로 확인하세요.', distance:m=>`기준 위치에서 걸어서 약 ${m}분`, src:'이름, 주소, 전화, 진료과, 의사 수, 진료시간: 건강보험심사평가원 공공데이터 (2026년 9월). 평점, 사용 언어, 대기 시간은 공공데이터에 없어 보여 주지 않아요.'},
   en:{romNote:'Latin spelling to help you read the name. Signs and NAVER Map use the Korean name above.', title:'Clinic details', detail:'See details', hours:'Opening hours', today:'Today', lunch:'Lunch break', noLunch:'Lunch break not listed', depts:'Departments', doctors:'Doctors', docN:n=>`${n}`, docUnk:'Not listed', addr:'Address', loc:'Location', subway:'By subway', call:'Call', noTel:'No phone number in the public data', copy:'Copy address', copied:'Copied', hrsNote:'Hours can change on public holidays. Call before you go.', noHrsNote:'Opening hours for this clinic are not in the public data. Call before you go.', distance:m=>`About ${m} min on foot from your base point`, src:'Name, address, phone, departments, doctor count and hours: HIRA public data (Sept 2026). Ratings, languages and waiting times are not in the public data, so they are not shown.'},
   fr:{romNote:'Transcription en lettres latines pour vous aider à lire le nom. L’enseigne et NAVER Map utilisent le nom coréen ci-dessus.', title:'Fiche de l’établissement', detail:'Voir la fiche', hours:'Horaires', today:'Aujourd’hui', lunch:'Pause déjeuner', noLunch:'Pause déjeuner non indiquée', depts:'Spécialités', doctors:'Médecins', docN:n=>`${n}`, docUnk:'Non indiqué', addr:'Adresse', loc:'Emplacement', subway:'En métro', call:'Appeler', noTel:'Pas de numéro dans les données publiques', copy:'Copier l’adresse', copied:'Copié', hrsNote:'Les horaires peuvent changer les jours fériés. Appelez avant de venir.', noHrsNote:'Les horaires de cet établissement ne figurent pas dans les données publiques. Appelez avant de venir.', distance:m=>`Environ ${m} min à pied du point de départ`, src:'Nom, adresse, téléphone, spécialités, nombre de médecins et horaires : données publiques HIRA (sept. 2026). Notes, langues et attente ne figurent pas dans ces données et ne sont pas affichées.'}
 };
 const HD = () => HDT[S.lang];
+const A11T = {
+  ko:{lang:'언어 선택', back:'뒤로', send:'보내기', start:'시작하기', nmap:'네이버 지도', smap:'간단한 지도: 병원 위치', save:n=>`${n} 저장`},
+  en:{lang:'Language', back:'Back', send:'Send', start:'Start', nmap:'NAVER map', smap:'Simplified map of clinic locations', save:n=>`Save ${n}`},
+  fr:{lang:'Langue', back:'Retour', send:'Envoyer', start:'Commencer', nmap:'Carte NAVER', smap:'Carte simplifiée des établissements', save:n=>`Enregistrer ${n}`}
+};
+const A11 = () => A11T[S.lang];
+// text colour (white or near-black) with the better contrast on a subway line colour
+function onColor(hex){ const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)); const Lm=.2126*c[0]+.7152*c[1]+.0722*c[2]; return (1.05/(Lm+.05))>=((Lm+.05)/.05)?'#fff':'#000'; }
 function weekTable(h){
   if(!h.hrsKnown) return `<p class="sub" style="font-size:13px">${HD().noHrsNote}</p>`;
   const now=seoulNow().day;
@@ -1075,7 +1214,7 @@ function weekTable(h){
     <p class="sub" style="font-size:11.5px">${HD().hrsNote}</p>`;
 }
 function miniMap(h){
-  if(naverReady) return `<div class="map" id="nmini" style="height:170px" aria-label="NAVER map"></div>`;
+  if(naverReady) return `<div class="map" id="nmini" style="height:170px" role="region" aria-label="${A11().nmap}"></div>`;
   const dla=.0032, dlo=.0042, a0=h.lat-dla, a1=h.lat+dla, o0=h.lng-dlo, o1=h.lng+dlo;
   const P=(lat,lng)=>[+(100*(lng-o0)/(o1-o0)).toFixed(2), +(100*(a1-lat)/(a1-a0)).toFixed(2)];
   const sts=Object.entries(STN).filter(([k,st])=>st.lat&&st.lat>a0&&st.lat<a1&&st.lng>o0&&st.lng<o1);
@@ -1094,6 +1233,20 @@ function drawNaverMini(){
   new naver.maps.Marker({map, position:new naver.maps.LatLng(h.lat,h.lng), icon:{content:`<div style="transform:translate(-50%,-100%);background:#000091;color:#fff;border-radius:999px;padding:4px 9px;font:500 11px 'Noto Sans KR';white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.2)">${esc(nm(h))}</div>`}});
   if(S.here==='me'&&S.me) new naver.maps.Marker({map, position:new naver.maps.LatLng(S.me.lat,S.me.lng), icon:{content:`<div style="transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;background:#E1000F;border:3px solid #fff"></div>`}});
 }
+function altCard(h){
+  if(!h.real||!h.hrsKnown||h.open) return '';
+  const dept=h.depts.includes(S.dept)?S.dept:h.depts[0];
+  const alts=H.filter(x=>x.id!==h.id&&x.open&&x.hrsKnown&&hasDept(x,dept)).sort((a,c)=>distTo(a)-distTo(c)).slice(0,3);
+  return `<section class="card" style="border-color:var(--accent)"><h2>${UPX().altT}</h2>
+    ${alts.length?`<p class="sub" style="font-size:13px;margin:4px 0 8px">${esc(UPX().altSub(L(DEPT[dept]||DEPT.im)))}</p>`:''}
+    ${alts.length?alts.map(x=>`<button class="rowlink" data-open="${x.id}" style="width:100%"><b>${esc(nm(x))}</b><span>${esc(nextOpen(x).text)} · ${N().walkMin(distTo(x))}</span>›</button>`).join(''):`<p class="sub">${UPX().altNone}</p>`}
+    <button class="rowlink" data-act="er" style="color:var(--red);width:100%"><b>${UPX().altEr}</b>›</button>
+    <p class="sub" style="font-size:12px;margin-top:6px">${UPX().alt119}</p></section>`;
+}
+function repLink(h){
+  const t=encodeURIComponent(`[병원 정보 제보] ${h.ko} (${h.id})`), b=encodeURIComponent(`병원: ${h.ko}\nID: ${h.id}\n주소: ${h.addr||''}\n\n무엇이 다른가요? (예: 진료 시간, 전화번호, 휴진)\n\n`);
+  return `<a class="rowlink" href="https://github.com/ten-infosec/parcours-de-soins/issues/new?title=${t}&body=${b}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;width:100%"><b>${UPX().rep}</b><span>${UPX().repSub}</span>↗</a>`;
+}
 function vHos(){
   const h=H.find(x=>x.id===S.hosp);
   if(!h) return `${head(HD().title,true)}<div class="body"><p class="sub">${RX().none}</p></div>${tabs4()}`;
@@ -1104,13 +1257,14 @@ function vHos(){
       <h1>${esc(nm(h))}${romLine(h.ko)}</h1>${S.lang==='ko'?'':`<p class="sub" style="font-size:11.5px;margin:2px 0 4px">${HD().romNote}</p>`}
       <div class="meta"><span class="tag">${esc(typeLabel(h))}</span><span class="tag">${esc(L(LV[h.lv])[0])}</span>${h.er?`<span class="tag" style="color:var(--red)">${X().fEr}</span>`:''}</div>
       <div class="meta" style="margin-top:4px">${openTag(h)}</div></div>
-      <button class="heart ${fav?'on':''}" data-fav="${h.id}" aria-label="♥" aria-pressed="${fav}">${fav?DI.heartF:DI.heart}</button></div>
+      <button class="heart ${fav?'on':''}" data-fav="${h.id}" aria-label="${esc(A11().save(nm(h)))}" aria-pressed="${fav}">${fav?DI.heartF:DI.heart}</button></div>
     <div class="hacts">
       ${h.tel?`<a class="hact" href="tel:${esc(h.tel)}">${sv('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',22)}<span>${HD().call}</span></a>`:`<span class="hact dis" aria-disabled="true">${sv('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',22)}<span>${HD().call}</span></span>`}
-      <button class="hact" data-nroute="${h.id}" style="color:#03A94D">${DI.pin}<span>${T().route}</span></button>
+      <button class="hact" data-nroute="${h.id}" style="color:var(--naver)">${DI.pin}<span>${T().route}</span></button>
       ${h.open?`<button class="hact" data-quickbook="${h.id}:${dept}">${DI.doc}<span>${X().modeNow}</span></button>`:''}
     </div>
     ${!h.tel?`<p class="sub" style="font-size:12px;margin-top:-6px">${HD().noTel}</p>`:''}
+    ${altCard(h)}
     <section class="card"><h2>${HD().hours}</h2>${weekTable(h)}</section>
     <section class="card"><h2>${HD().depts}</h2><div class="chips" style="margin-top:8px">${h.depts.filter(x=>DEPT[x]).map(x=>`<span class="chip" style="cursor:default;min-height:0;padding:6px 12px${x===dept&&S.dept===x?';border-color:var(--accent);color:var(--accent)':''}">${esc(L(DEPT[x]))}</span>`).join('')}</div>
       <p style="margin-top:12px;font-size:14px"><b>${HD().doctors}</b> · ${h.doc?HD().docN(h.doc):HD().docUnk}</p></section>
@@ -1124,6 +1278,7 @@ function vHos(){
       ${routeListBody(h)}
     </section>
     <div class="note">${I.shield}<span>${RX().langNote}</span></div>
+    ${h.real?repLink(h):''}
     <p class="foot">${HD().src}</p>
   </div>${tabs4()}`;
 }
@@ -1135,7 +1290,7 @@ function vPharm(){
     ${!list.length?(areaBusy()?skelRows(4):emptyNear(LD().nonePh)):''}${list.length||failedGu.size?loadNote():''}
     <div>${list.map(p=>`<div class="hrow"><div class="thumb">${facade(p.ko,'ph')}</div><div class="info" style="cursor:default"><b>${esc(S.lang==='ko'?p.ko:p.en)}${romLine(p.ko)}</b>
       <span class="meta">${lines(p.st)}<span>${esc(T().stn(stName(p.st)))} ${T().exit(p.exit)} · ${T().walk(p.walk)}</span></span>
-      <span class="meta"><span>${N().walkMin(distTo(p))}</span>${p.tel?`<a href="tel:${p.tel}" style="color:var(--accent)">${esc(p.tel)}</a>`:''}<button data-nroute="${p.id}" style="background:none;border:none;color:#03A94D;font-weight:700;cursor:pointer;padding:4px 0">${T().route} ↗</button></span></div></div>`).join('')}</div>
+      <span class="meta"><span>${N().walkMin(distTo(p))}</span>${p.tel?`<a href="tel:${p.tel}" style="color:var(--accent)">${esc(p.tel)}</a>`:''}<button data-nroute="${p.id}" style="background:none;border:none;color:var(--naver);font-weight:700;cursor:pointer;padding:4px 0">${T().route} ↗</button></span></div></div>`).join('')}</div>
     ${S.lang!=='ko'?`<div class="kcard"><small>${X().showPharm}</small><p class="ko" lang="ko">처방전 약을 받으러 왔어요. ${langKo}로 복용 방법을 알려 주세요.</p></div>`:''}
   </div>${tabs4()}`;
 }
@@ -1155,7 +1310,7 @@ function vMine(){
     ${S.fav.some(id=>H.find(x=>x.id===id))?`<div>${S.fav.map(id=>H.find(x=>x.id===id)).filter(Boolean).map(hRow).join('')}</div>`:`<p class="sub">${N().favNone}</p>`}
     <h2>${N().past}</h2>
     <p class="sub" style="font-size:12.5px">${storeOk?T().histNote:N().saveOff}</p>
-    ${S.history.length?S.history.map(x=>`<div class="card"><div class="row"><b style="font-size:14px">${esc(L(DEPT[x.dept]))} · ${esc(L(LV[x.lv])[0])}</b><span class="sub">${x.when.toLocaleString(S.lang==='ko'?'ko-KR':S.lang,{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span></div><p class="sub" style="margin-top:6px">${esc(x.text)}</p></div>`).join(''):`<p class="sub">${T().histNone}</p>`}
+    ${S.history.length?S.history.map(x=>`<div class="card"><div class="row"><b style="font-size:14px">${esc(L(DEPT[x.dept]))} · ${esc(L(LV[x.lv])[0])}${x.who?` · ${esc(x.who)}`:''}</b><span class="sub">${x.when.toLocaleString(S.lang==='ko'?'ko-KR':S.lang,{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span></div><p class="sub" style="margin-top:6px">${esc(x.text)}</p></div>`).join(''):`<p class="sub">${T().histNone}</p>`}
   </div>${tabs4()}`;
 }
 function vMore(){
@@ -1164,11 +1319,13 @@ function vMore(){
       <div class="set"><span>${N().setLoc}</span><button class="sw ${S.perm.loc?'on':''}" data-sw="loc" aria-label="${N().setLoc}" aria-pressed="${S.perm.loc}"></button></div>
       <div class="set"><span>${N().setNoti}</span><button class="sw ${S.perm.noti?'on':''}" data-sw="noti" aria-label="${N().setNoti}" aria-pressed="${S.perm.noti}"></button></div>
       <button class="rowlink" data-act="replay"><b style="font-weight:400;font-size:14.5px">${N().replay}</b><span></span>›</button></div>
+    ${installCard()}
+    <div class="card" id="famcard"><h2>${FM().title}</h2><p class="sub" style="margin-top:6px">${FM().moreP}</p><p class="sub" style="margin-top:6px;font-size:12.5px;color:var(--ink)">${FM().cnt(S.profiles.length)}</p><button class="big ghost" data-act="fam" style="width:100%;margin-top:10px">${FM().manage}</button></div>
     <div class="card" id="saved"><h2>${N().saveT}</h2><p class="sub" style="margin-top:6px">${storeOk?N().saveP:N().saveOff}</p>
-      <p class="sub" style="margin-top:6px;font-size:12.5px;color:var(--ink)">${N().savedCnt(S.history.length,S.fav.length)}</p>
+      <p class="sub" style="margin-top:6px;font-size:12.5px;color:var(--ink)">${N().savedCnt(S.history.length,S.fav.length)}${S.profiles.length?' '+FM().cnt(S.profiles.length):''}</p>
       ${S.clearMsg?`<p class="sub" role="status" style="margin-top:8px;color:var(--ink)">${N().clearDone}</p>`:''}
       ${S.clearAsk?`<p role="alert" style="margin-top:10px;font-size:14px">${N().clearAsk}</p><div style="display:flex;gap:8px;margin-top:8px"><button class="big ghost" data-act="clearno" style="flex:1">${N().clearNo}</button><button class="big" data-act="clearyes" style="flex:1">${N().clearYes}</button></div>`
-        :`<button class="big ghost" data-act="clearask" style="width:100%;margin-top:10px" ${S.history.length||S.fav.length||S.tk?'':'disabled'}>${N().clearBtn}</button>`}</div>
+        :`<button class="big ghost" data-act="clearask" style="width:100%;margin-top:10px" ${S.history.length||S.fav.length||S.tk||S.profiles.length?'':'disabled'}>${N().clearBtn}</button>`}</div>
     <div class="card"><h2>${T().aboutT}</h2><p class="sub" style="margin-top:6px">${esc(T().aboutP)}</p><p class="sub" style="margin-top:6px">${esc(T().aboutP2)}</p></div>
     <div class="card"><h2>${T().maker}</h2><p class="sub" style="margin-top:6px">엄태은 · github.com/ten-infosec</p><p class="sub" style="margin-top:6px;font-size:11.5px">Icons: Microsoft Fluent Emoji (MIT License)</p><p class="sub" style="margin-top:6px;font-size:11.5px">${esc(RX().src)}</p></div>
   </div>${tabs4()}`;
@@ -1204,6 +1361,7 @@ function vHome(){
     <div class="card" style="display:flex;flex-direction:column;gap:10px">
       <label for="sym" class="sub">${T().typeHere}</label>
       <textarea id="sym" placeholder="${esc(T().ph)}">${esc(S.draft)}</textarea>
+      ${whoPicker()}
       <div style="display:flex;justify-content:flex-end"><button class="pbtn" data-act="start" ${S.draft.trim()?'':'disabled'}>${T().start}</button></div>
     </div>
     <h2>${T().maybe}</h2>
@@ -1223,6 +1381,7 @@ function vChat(){
   <div class="progress"><i style="width:${pct}%"></i></div>
   <div class="body" id="chatbody" style="padding-top:14px">
     ${S.msgs.map((m,i)=>{
+      if(m.who==='ai'&&m.prof) return `<div class="msg ai">${esc(FM().pre(S.preAge?S.preAge.name:'',famAgeL(S.preAge?S.preAge.age:'adult')))}</div>`;
       if(m.who==='ai') return `<div class="msg ai">${esc(m.qi!==undefined?L(qs[m.qi]?qs[m.qi].t:Q[0].t):m.text)}</div>`;
       const txt = m.optOf ? optLabel(Q.find(x=>x.key===m.optOf),m.id,S.lang) : m.text;
       let h=`<div class="msg me">${esc(txt)}</div>`;
@@ -1232,7 +1391,7 @@ function vChat(){
     }).join('')}
     ${q&&!S.awaitMeds?`<div class="chips" style="justify-content:flex-end">${q.o.map(o=>`<button class="chip" data-ans="${o[0]}">${esc(L(o[1]))}</button>`).join('')}</div>`:''}
   </div>
-  <div class="inputbar"><input id="chatin" aria-label="${esc(T().typeAns)}" placeholder="${esc(T().typeAns)}" value="${esc(S.chatInput)}"><button class="send" data-act="send" aria-label="Send">↑</button></div>
+  <div class="inputbar"><input id="chatin" aria-label="${esc(T().typeAns)}" placeholder="${esc(T().typeAns)}" value="${esc(S.chatInput)}"><button class="send" data-act="send" aria-label="${A11().send}">↑</button></div>
   ${S.q>=2?`<button class="skip" data-act="finish">${T().finishHere}</button>`:'<div style="height:12px"></div>'}`;
 }
 function vResult(){
@@ -1309,8 +1468,8 @@ function locSentence(w, forText){
   fr.push(`GPS : ${w.lat}, ${w.lng}.`);
   return {ko:k.join(' '), tr:S.lang==='fr'?fr.join(' '):S.lang==='en'?en.join(' '):''};
 }
-const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const smsHref = body => `sms:119${isIOS?'&':'?'}body=${encodeURIComponent(body)}`;
+const isIOSdev = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const smsHref = body => `sms:119${isIOSdev?'&':'?'}body=${encodeURIComponent(body)}`;
 function sayKorean(text){
   if(!('speechSynthesis' in window)) return;
   speechSynthesis.cancel(); S.speaking=true;
@@ -1376,6 +1535,11 @@ function vEmergency(){
     <p class="sub">${T().emFoot}</p>
   </div>${tabs4()}${S.bigLoc?bigLocOverlay():''}`;
 }
+function idCard(){ const u=UPX(); return `<details class="card" style="border-color:var(--accent)"><summary style="font-weight:700;cursor:pointer">${u.idT}<span class="sub" style="display:block;font-weight:400;font-size:12.5px;margin-top:2px">${u.idMore}</span></summary>
+  <p style="font-size:13.5px;margin:8px 0">${u.idB}</p>
+  <p style="font-size:13px;margin:6px 0 2px"><b>${u.idOk}</b></p><p class="sub" style="font-size:12.5px">${u.idOkL}</p><p class="sub" style="font-size:12.5px;color:var(--red)">${u.idNo}</p>
+  <p style="font-size:13px;margin:8px 0 2px"><b>${u.idEx}</b></p><p class="sub" style="font-size:12.5px">${u.idExL}</p>
+  <p class="sub" style="font-size:12.5px;margin-top:8px">${u.idMiss}</p><p class="sub" style="font-size:11px;margin-top:6px">${u.idSrc}</p></details>`; }
 function vBook(){
   const h=H.find(x=>x.id===S.hosp);
   const taken={today:['09:30','11:00','14:00'],tomorrow:['10:00','15:30']};
@@ -1384,6 +1548,7 @@ function vBook(){
   return `${head(T().bookTitle,true)}
   <div class="body">
     <h1 style="font-size:21px">${esc(nm(h))}${romLine(h.ko)}</h1>
+    ${idCard()}
     <div class="levels" style="grid-template-columns:1fr 1fr">${['now','time'].map(m=>`<button class="lv ${S.mode===m?'on':''}" data-mode="${m}"><b>${X()[m==='now'?'modeNow':'modeTime']}</b>${m==='now'?X().queue(queueOf(h)):esc(L(DEPT[S.dept]))}</button>`).join('')}</div>
     ${S.mode==='now'?`<div class="card"><p style="font-size:14px;line-height:1.7">${esc(X().nowInfo(queueOf(h),h.wait))}</p></div>`:`
     <p class="sub">${esc(L(DEPT[S.dept]))} · ${esc(T().pickTime(dl))}</p>
@@ -1443,7 +1608,7 @@ function vNearby(){
 function vAsk(){ return `${head(T().askTitle,true)}<div class="body"><div class="msg ai">${esc(T().askBody)}</div><div class="warn">${esc(L(L3_RULE))}</div><div class="note">${I.shield}<span>${T().askNote}</span></div></div>${tabs4()}`; }
 function vHistory(){
   return `${head(T().histTitle,false)}<div class="body"><div class="note">${I.shield}<span>${T().histNote}</span></div>
-    ${S.history.length?S.history.map(h=>`<div class="card"><div class="row"><b style="font-size:14px">${esc(L(DEPT[h.dept]))} · ${esc(L(LV[h.lv])[0])}</b><span class="sub">${h.when.toLocaleString(S.lang==='ko'?'ko-KR':S.lang,{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span></div><p class="sub" style="margin-top:6px">${esc(h.text)}</p></div>`).join(''):`<p class="sub">${T().histNone}</p>`}
+    ${S.history.length?S.history.map(h=>`<div class="card"><div class="row"><b style="font-size:14px">${esc(L(DEPT[h.dept]))} · ${esc(L(LV[h.lv])[0])}${h.who?` · ${esc(h.who)}`:''}</b><span class="sub">${h.when.toLocaleString(S.lang==='ko'?'ko-KR':S.lang,{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span></div><p class="sub" style="margin-top:6px">${esc(h.text)}</p></div>`).join(''):`<p class="sub">${T().histNone}</p>`}
   </div>${tabs4()}`;
 }
 function vProfile(){
@@ -1452,8 +1617,19 @@ function vProfile(){
     <div class="card"><h2>${T().maker}</h2><p class="sub" style="margin-top:6px">엄태은 · github.com/ten-infosec</p></div>
   </div>${tabs4()}`;
 }
+// Each render() replaces #app, so keyboard focus is kept: the same control (same id or data-*) gets focus back,
+// and when the screen changes, focus moves to the screen title so keyboard and screen-reader users start at the top.
+let lastScreen='';
+function focusKey(el){
+  if(!el||el===document.body||!app.contains(el)) return null;
+  if(el.id) return '#'+CSS.escape(el.id);
+  for(const a of el.attributes) if(a.name.startsWith('data-')) return `[${a.name}="${CSS.escape(a.value)}"]`;
+  return null;
+}
 function render(){
   document.documentElement.lang=S.lang;
+  const fk=focusKey(document.activeElement);
+  const screen=S.onb?'onb:'+S.onb+':'+S.slide:S.view;
   ensureArea();
   keepAwake(S.view==='emergency'&&!S.onb);
   // entering the emergency screen with location allowed: refresh the position once (older than 2 minutes)
@@ -1461,23 +1637,30 @@ function render(){
   if(S.view!=='emergency'){ S.erAuto=false; S.bigLoc=false; }
   let h;
   if(S.onb) h=vOnb();
-  else h=({home:vHome2,start:vHome,chat:vChat,result:vResult,emergency:vEmergency,book:vBook,done:vDone,nearby:vNearby2,ask:vAsk,pharm:vPharm,guide:vGuide,noti:vNoti,mine:vMine,more:vMore,place:vPlace,hos:vHos})[S.view]();
+  else h=({home:vHome2,start:vHome,chat:vChat,result:vResult,emergency:vEmergency,book:vBook,done:vDone,nearby:vNearby2,ask:vAsk,pharm:vPharm,guide:vGuide,noti:vNoti,mine:vMine,more:vMore,place:vPlace,hos:vHos,fam:vFam})[S.view]();
   while(liveMaps.length){ const m=liveMaps.pop(); try{ m.destroy(); }catch(err){} }
   app.innerHTML=h;
   drawNaverMap(); drawNaverMini();
   saveState();
   const cb=document.getElementById('chatbody'); if(cb) cb.scrollTop=cb.scrollHeight;
+  { const on=document.querySelector('.chips [data-near].on'); if(on&&on.dataset.near!=='all'){ const row=on.parentElement; if(row.scrollWidth>row.clientWidth) row.scrollLeft=on.offsetLeft-row.offsetLeft-(row.clientWidth-on.offsetWidth)/2; } }  // keep the chosen department chip in view
   const dt=document.getElementById('detail'); if(dt&&S.scrollDetail){ dt.scrollIntoView({block:'nearest'}); S.scrollDetail=false; }
+  if(fk){
+    const tgt=(screen===lastScreen&&app.querySelector(fk))||document.getElementById('vt')||app.querySelector('h1,[data-olang].on,button');
+    if(tgt){ if(tgt.tagName==='H1'&&!tgt.hasAttribute('tabindex')) tgt.setAttribute('tabindex','-1'); try{ tgt.focus({preventScroll:true}); }catch(err){} }
+  }
+  lastScreen=screen;
 }
 
 // ===== Events =====
 app.addEventListener('input',e=>{
   if(e.target.id==='sym'){ S.draft=e.target.value; const b=app.querySelector('[data-act="start"]'); if(b) b.disabled=!S.draft.trim(); }
   if(e.target.id==='chatin') S.chatInput=e.target.value;
+  if(e.target.id==='famname'){ S.famName=e.target.value; const b=app.querySelector('[data-act="famsave"]'); if(b) b.disabled=!famReady(); }
   if(e.target.id==='q') S.qs=e.target.value;
   if(e.target.id==='pq'){ S.pq=e.target.value; const box=document.getElementById('pres'); if(box) box.innerHTML=placeResults(); }
 });
-app.addEventListener('keydown',e=>{ if(e.target.id==='q'&&e.key==='Enter'&&S.qs.trim()){ S.dept='all'; S.hosp=null; S.view='nearby'; render(); return; } if(e.target.id==='chatin'&&e.key==='Enter'&&S.chatInput.trim()){ answer(null,S.chatInput.trim()); S.chatInput=''; render(); } });
+app.addEventListener('keydown',e=>{ if(e.target.id==='famname'&&e.key==='Enter'){ e.preventDefault(); if(famReady()){ famSave(); render(); } return; } if(e.target.id==='q'&&e.key==='Enter'&&S.qs.trim()){ S.dept='all'; S.f={open:false,night:false,weekend:false,sat:false,sun:false,er:false}; S._pq=null; S.hosp=null; S.view='nearby'; render(); return; } if(e.target.id==='chatin'&&e.key==='Enter'&&S.chatInput.trim()){ answer(null,S.chatInput.trim()); S.chatInput=''; render(); } });
 function flash(btn,msg){ const o=btn.textContent; btn.textContent=msg; btn.disabled=true; setTimeout(()=>{btn.textContent=o;btn.disabled=false;},1600); }
 app.addEventListener('click',e=>{
   const b=e.target.closest('button,a'); if(!b) return; const d=b.dataset;
@@ -1511,11 +1694,17 @@ app.addEventListener('click',e=>{
   else if(d.quickbook){ const [hid,dp]=d.quickbook.split(':'); S.hosp=hid; S.dept=dp; S.mode='now'; S.time=null; S.day='today'; S.fromNear=S.view==='hos'?'hos':'nearby'; S.view='book'; }
   else if(d.act==='tkref'){ tickQueue(); }
   else if(d.act==='tkcancel'){ S.tk=null; S.ticket=null; }
+  else if(d.act==='install'){ const ev=installEvt; if(!ev) return; installEvt=null; try{ ev.prompt(); (ev.userChoice||Promise.resolve({})).then(c=>{ if(c&&c.outcome==='accepted') installDone=true; else installEvt=null; render(); }).catch(()=>render()); }catch(err){} }
   else if(d.act==='clearask'){ S.clearAsk=true; S.clearMsg=false; }
   else if(d.act==='clearno'){ S.clearAsk=false; }
   else if(d.act==='clearyes'){ clearSaved(); S.clearAsk=false; S.clearMsg=true; }
   else if(d.sw){ S.perm[d.sw]=!S.perm[d.sw]; if(d.sw==='loc'){ if(S.perm.loc) locate(render); else { S.me=null; S.here='sinchon'; } } }
   else if(d.act==='replay'){ S.onb='intro'; S.slide=0; }
+  else if(d.act==='fam'){ if(S.view!=='fam') S.famBack=S.view; S.famName=''; S.famAge=null; S.famMsg=''; S.view='fam'; }
+  else if(d.famage){ S.famAge=d.famage; S.famMsg=''; }
+  else if(d.act==='famsave'){ if(!famReady()) return; famSave(); }
+  else if(d.famdel){ const p=famOf(d.famdel); S.profiles=S.profiles.filter(x=>x.id!==d.famdel); if(S.who===d.famdel) S.who=''; S.famMsg=p?FM().deleted(p.name):''; }
+  else if(d.who!==undefined){ S.who=d.who; }
   else if(d.act==='start'){ if(!S.draft.trim()) return; startConsult(S.draft.trim()); S.draft=''; }
   else if(d.sug!==undefined){ startConsult(SUGGEST[S.lang][+d.sug][0]); }
   else if(d.ans){ answer(d.ans); }
@@ -1527,7 +1716,7 @@ app.addEventListener('click',e=>{
   else if(d.act==='showmore'){ S.showN+=8; }
   else if(d.act==='showmore2'){ S.showN2+=20; }
   else if(d.filt){ S.f[d.filt]=!S.f[d.filt]; }
-  else if(d.quick){ S.f={open:false,night:false,weekend:false,er:false}; S.f[d.quick]=true; S.dept='all'; S.qs=''; S.hosp=null; S.view='nearby'; }
+  else if(d.quick){ S.f={open:false,night:false,weekend:false,sat:false,sun:false,er:false}; S.f[d.quick]=true; S.dept='all'; S.qs=''; S.hosp=null; S.view='nearby'; }
   else if(d.mode){ S.mode=d.mode; }
   else if(d.sort){ S.sort=d.sort; }
   else if(d.pin){ S.hosp=d.pin; }
@@ -1541,7 +1730,7 @@ app.addEventListener('click',e=>{
   else if(d.act==='home'){ S.view=S.tk?'mine':'home'; }
   else if(d.near){ S.dept=d.near; S.hosp=null; S.showN2=20; if(S.view!=='nearby'){ S.qs=''; S.view='nearby'; } }
   else if(d.act==='ask'){ S.view='ask'; }
-  else if(d.act==='back'){ if(S.view==='book'&&S.fromNear){ S.view=S.fromNear===true?'nearby':S.fromNear; S.fromNear=false; } else if(S.view==='hos'){ S.view=S.hosBack||'nearby'; if(S.view==='hos') S.view='nearby'; } else S.view=({chat:'start',result:'start',emergency:S.flag?'start':'home',book:'result',nearby:'home',ask:'start',pharm:'home',guide:'home',noti:'home',place:S.placeBack||'home'})[S.view]||'home'; if(S.view==='nearby'||S.view==='home') S.qs=S.view==='home'?'':S.qs; }
+  else if(d.act==='back'){ if(S.view==='book'&&S.fromNear){ S.view=S.fromNear===true?'nearby':S.fromNear; S.fromNear=false; } else if(S.view==='hos'){ S.view=S.hosBack||'nearby'; if(S.view==='hos') S.view='nearby'; } else S.view=({chat:'start',result:'start',emergency:S.flag?'start':'home',book:'result',nearby:'home',ask:'start',pharm:'home',guide:'home',noti:'home',place:S.placeBack||'home',fam:S.famBack||'more'})[S.view]||'home'; if(S.view==='nearby'||S.view==='home') S.qs=S.view==='home'?'':S.qs; }
   else return;
   render();
 });
