@@ -18,4 +18,5 @@ Icons: Microsoft Fluent Emoji (MIT License).
 python3 -m http.server 8765          # 저장소 루트에서
 node tests/run-symptom-tests.js      # 증상 문장 30개 (KO/EN/FR 각 10개): 진료과 Top-1과 응급 신호 확인
 node tests/run-e2e.js                # 온보딩 → 홈 → 병원 → 상담 → 응급 → 내 진료 → 더보기 (KO/EN/FR), 페이지 오류 시 실패
+node tools/build-er-index.js         # 구별 데이터에서 응급실 목록(data/seoul/er.js)을 다시 만들기
 ```

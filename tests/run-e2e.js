@@ -68,6 +68,14 @@ const SENT = {
       await page.click('[data-act="er"]');
       await page.waitForSelector('a[href="tel:119"]');
       if (await page.$('a[href="tel:109"]')) throw new Error('109 card shown without a flag');
+      await page.waitForSelector('.ercard [data-nroute]');
+      const n = await page.$$eval('.ercard', e => e.length);
+      if (n < 1) throw new Error('no emergency rooms listed');
+      await shot('emergency');
+      await page.click('.ercard [data-open]');
+      await page.waitForSelector('[data-act="back"]');
+      await page.click('[data-act="back"]');
+      await page.waitForSelector('.ercard');
     });
     await step('My visits', async () => { await page.click('[data-tab="mine"]'); await page.waitForSelector('[data-tab="mine"].on'); });
     await step('More', async () => { await page.click('[data-tab="more"]'); await page.waitForSelector('[data-tab="more"].on'); await shot('more'); });

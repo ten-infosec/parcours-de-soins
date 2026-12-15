@@ -206,6 +206,7 @@ ol.route .n{width:22px;height:22px;border-radius:50%;background:var(--accent);co
 <body>
 <div class="wrap"><div class="phone"><div class="flag" aria-hidden="true"><i></i><i></i><i></i></div><div id="app"></div></div></div>
 <script src="data/seoul/index.js"></script>
+<script src="data/seoul/er.js"></script>
 <script>
 {
 // ===== Icons =====
@@ -470,9 +471,24 @@ if(window.SEOUL){
   Object.values(STN).forEach(st=>st.lines=st.lines.filter(l=>LINE[l]).length?st.lines.filter(l=>LINE[l]):['2']);
   H.length=0; PH.length=0;
   window.__gu=(gu,d)=>{ loadingGu.delete(gu); if(loadedGu.has(gu)) return; loadedGu.add(gu);
-    d.h.forEach(o=>H.push(toH(o))); d.p.forEach(o=>PH.push({id:o.id, ko:o.n, en:o.n, st:o.st, exit:'', walk:o.walk, lat:o.lat, lng:o.lng, tel:o.tel, addr:o.addr, night:false, langs:[]}));
+    d.h.forEach(o=>{ if(!injectedH.has(o.id)) H.push(toH(o)); }); d.p.forEach(o=>PH.push({id:o.id, ko:o.n, en:o.n, st:o.st, exit:'', walk:o.walk, lat:o.lat, lng:o.lng, tel:o.tel, addr:o.addr, night:false, langs:[]}));
     render(); };
 }
+// ===== Emergency rooms across Seoul (data/seoul/er.js, built from the district files) =====
+// A hospital from the ER index is added to H on demand (detail / directions) so it works before its district loads.
+const injectedH = new Set();
+function needH(id){ if(H.some(x=>x.id===id)) return; const o=(window.SEOUL_ER||[]).find(x=>x.id===id); if(o){ injectedH.add(o.id); H.push(toH(o)); } }
+function erNear(){
+  const b=basePt(), src=window.SEOUL_ER;
+  let list = src ? src.map(o=>({o, m:metersBetween(o.lat,o.lng,b.lat,b.lng)}))
+    : H.filter(h=>h.er&&h.t!=='의원').map(h=>({o:{id:h.id,n:h.ko,t:h.t,lv:h.lv,lat:h.lat,lng:h.lng,tel:h.tel,addr:h.addr,st:h.st,walk:h.walk,exit:h.exit}, m:metersBetween(h.lat,h.lng,b.lat,b.lng)}));
+  return list.sort((x,y)=>x.m-y.m);
+}
+const ERT = {
+  ko:{base:'기준 위치', change:'바꾸기', km:m=>`약 ${(m/1000).toFixed(1)}km`, walkM:n=>`걸어서 약 ${n}분`, taxi:'멀면 택시나 119 구급차를 이용하세요', call:'대표번호 전화', dir:'길찾기', info:'병원 정보', more:'더 보기', src:'건강보험심사평가원 공공데이터(2026년 9월)에 응급실이나 응급의학과가 있다고 나온 병원을, 기준 위치에서 직선거리로 가까운 순서대로 보여 줘요. 의원은 뺐어요. 응급실 운영 여부와 지금 진료가 되는지는 바뀔 수 있으니, 위급하면 119에 먼저 전화하세요.', noTel:'전화번호 없음'},
+  en:{base:'Base point', change:'Change', km:m=>`About ${(m/1000).toFixed(1)} km`, walkM:n=>`about ${n} min on foot`, taxi:'If it is far, take a taxi or call 119 for an ambulance', call:'Call main line', dir:'Directions', info:'Details', more:'Show more', src:'Hospitals that HIRA public data (Sept 2026) lists with an emergency room or an emergency medicine department, sorted by straight-line distance from your base point. Clinics (의원) are left out. Whether an ER is open and can take you now can change, so in an emergency call 119 first.', noTel:'No phone number'},
+  fr:{base:'Point de départ', change:'Changer', km:m=>`Environ ${(m/1000).toFixed(1).replace('.',',')} km`, walkM:n=>`environ ${n} min à pied`, taxi:'Si c’est loin, prenez un taxi ou appelez le 119 pour une ambulance', call:'Standard', dir:'Itinéraire', info:'Détails', more:'Voir plus', src:'Hôpitaux que les données publiques du HIRA (sept. 2026) indiquent avec un service d’urgences ou de médecine d’urgence, triés par distance à vol d’oiseau depuis votre point de départ. Les cabinets (의원) sont exclus. L’ouverture des urgences et leur capacité peuvent changer : en cas d’urgence, appelez d’abord le 119.', noTel:'Pas de numéro'}
+};
 const QUICK_ST = ['sinchon','hongik'].concat(['서울역','명동','이태원','강남','잠실','여의도','동대문역사문화공원','혜화','건대입구','서울대입구'].map(n=>Object.keys(STN).find(k=>STN[k].ko===n)).filter(Boolean));
 
 // ===== Open NAVER Map app for walking directions (web search as fallback) =====
@@ -1144,7 +1160,7 @@ function vResult(){
   </div>${tabs4()}`;
 }
 function vEmergency(){
-  const er=H.filter(h=>h.er).sort((a,b)=>a.walk-b.walk);
+  const er=erNear(), E=ERT[S.lang];
   return `${head(S.flag?T().chatTitle:N().er,true)}
   <div class="body">
     ${S.flag?`<div class="alert"><b>${T().emTitle}</b><p style="font-size:14px">${esc(S.flagKind==='mind'?L(MIND).body:T().emBody(S.flag))}</p></div>`:`<div class="alert"><b>${N().er}</b><p style="font-size:14px">${esc(N().gbody.interp)}</p></div>`}
@@ -1153,8 +1169,15 @@ function vEmergency(){
     ${S.flag&&S.flagKind==='mind'?`<div class="card"><div class="row"><h2>${L(MIND).t109}</h2><span class="mono" style="font-size:18px;color:var(--accent)">109</span></div><p class="sub" style="margin-top:6px">${L(MIND).tip109}</p><a class="big ghost" href="tel:109" style="margin-top:10px">${L(MIND).call109}</a></div>`:''}
     <div class="card"><div class="row"><h2>${T().l1330}</h2><span class="mono" style="font-size:18px;color:var(--accent)">1330</span></div><p class="sub" style="margin-top:6px">${T().tip1330}</p></div>
     <h2>${T().nearER}</h2>
+    <div class="row" style="font-size:13px"><span class="sub">${E.base}: <b style="color:var(--ink)">${S.here==='me'?GX().meNear:esc(N().near(stName(S.here)))}</b></span><button class="txtbtn" data-act="loc">${E.change}</button></div>
     ${!er.length?(areaBusy()?skelRows(2):`<p class="sub">${LD().noneEr}</p>`):''}
-    ${er.map(h=>`<div class="card"><div class="row"><b>${esc(nm(h))}</b><span class="tag">${esc(L(LV[h.lv])[0])}</span></div><div class="meta" style="margin-top:6px">${lines(h.st)}<span>${esc(T().stn(stName(h.st)))} · ${T().walk(h.walk)}</span></div></div>`).join('')}
+    ${er.slice(0,S.erN||5).map(({o,m})=>{ const w=Math.max(1,Math.round(m/75)); return `<div class="card ercard"><div class="row" style="gap:8px;align-items:flex-start"><b style="font-size:15px">${esc(o.n)}</b><span class="tag" style="flex:none">${esc(L(LV[o.lv])[0])}</span></div>
+      <div class="meta" style="margin-top:6px"><span><b style="color:var(--ink)">${E.km(m)}</b> · ${w<=40?E.walkM(w):E.taxi}</span></div>
+      ${o.st&&STN[o.st]?`<div class="meta">${lines(o.st)}<span>${esc(T().stn(stName(o.st)))}${o.exit?' '+T().exit(o.exit):''} · ${T().walk(o.walk)}</span></div>`:''}
+      ${o.addr?`<div class="sub" style="font-size:12px;margin-top:4px">${esc(o.addr)}</div>`:''}
+      <div style="display:flex;gap:8px;margin-top:10px">${o.tel?`<a class="hact" href="tel:${esc(o.tel)}" aria-label="${E.call} ${esc(o.n)}">${E.call}<span class="mono" style="font-size:11px;color:var(--sub)">${esc(o.tel)}</span></a>`:`<span class="hact" style="color:var(--sub)">${E.noTel}</span>`}<button class="hact" data-nroute="${o.id}" aria-label="${E.dir} ${esc(o.n)}">${E.dir}</button><button class="hact" data-open="${o.id}" aria-label="${E.info} ${esc(o.n)}">${E.info}</button></div></div>`; }).join('')}
+    ${er.length>(S.erN||5)&&(S.erN||5)<15?`<button class="big ghost" data-act="ermore">${E.more}</button>`:''}
+    ${er.length?`<div class="note">${I.shield}<span>${E.src}</span></div>`:''}
     <p class="sub">${T().emFoot}</p>
   </div>${tabs4()}`;
 }
@@ -1268,13 +1291,14 @@ app.addEventListener('click',e=>{
   else if(d.place){ if(d.place==='me'){ if(S.me&&!S.meFar) S.here='me'; else { S.perm.loc=true; locate(render); } } else S.here=d.place; S.hosp=null; S.view=S.placeBack||'home'; }
   else if(d.act==='noti'){ S.view='noti'; }
   else if(d.act==='pharm'){ S.f.night=false; S.view='pharm'; }
-  else if(d.act==='er'){ S.flag=null; S.view='emergency'; }
+  else if(d.act==='er'){ S.flag=null; S.erN=5; S.view='emergency'; }
+  else if(d.act==='ermore'){ S.erN=(S.erN||5)+5; }
   else if(d.act==='banner'){ S.banner=(S.banner+1)%3; }
   else if(d.seg){ S.seg=+d.seg; }
   else if(d.symp!==undefined){ startConsult(N().sym[+d.symp][2]); }
   else if(d.guide){ S.guide=d.guide; S.view='guide'; }
   else if(d.fav){ S.fav=S.fav.includes(d.fav)?S.fav.filter(x=>x!==d.fav):S.fav.concat(d.fav); }
-  else if(d.open){ S.hosp=d.open; S.routeFor=null; if(S.view!=='hos') S.hosBack=S.view; S.view='hos'; }
+  else if(d.open){ needH(d.open); S.hosp=d.open; S.routeFor=null; if(S.view!=='hos') S.hosBack=S.view; S.view='hos'; }
   else if(d.copy!==undefined){ try{ navigator.clipboard.writeText(d.copy).then(()=>flash(b,HD().copied),()=>{}); }catch(err){} return; }
   else if(d.quickbook){ const [hid,dp]=d.quickbook.split(':'); S.hosp=hid; S.dept=dp; S.mode='now'; S.time=null; S.day='today'; S.fromNear=S.view==='hos'?'hos':'nearby'; S.view='book'; }
   else if(d.act==='tkref'){ tickQueue(); }
@@ -1297,7 +1321,7 @@ app.addEventListener('click',e=>{
   else if(d.sort){ S.sort=d.sort; }
   else if(d.pin){ S.hosp=d.pin; }
   else if(d.route){ S.routeFor=S.routeFor===d.route?null:d.route; S.hosp=d.route; }
-  else if(d.nroute){ naverRoute(d.nroute); return; }
+  else if(d.nroute){ needH(d.nroute); naverRoute(d.nroute); return; }
   else if(d.call){ flash(b,T().callOff); return; }
   else if(d.book){ S.hosp=d.book; S.view='book'; S.time=null; S.day='today'; S.mode='now'; }
   else if(d.day){ S.day=d.day; S.time=null; }
