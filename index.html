@@ -283,28 +283,41 @@ const REASON = {
   uro:{ko:'소변 증상이나 옆구리 통증은 비뇨의학과에서 소변 검사로 확인해요.',en:'urinary symptoms or flank pain are checked with a urine test in urology.',fr:'troubles urinaires ou douleur au flanc : analyse d’urine en urologie.'},
   eye:{ko:'눈 증상은 안과에서 검사 장비로 바로 확인해요.',en:'eye problems are checked with equipment in ophthalmology.',fr:'les problèmes oculaires sont examinés en ophtalmologie.'},
   surg:{ko:'한곳에 몰린 아랫배 통증은 외과 진료가 필요할 수 있어요.',en:'pain focused in the lower belly may need a surgeon.',fr:'une douleur localisée au bas-ventre peut nécessiter un chirurgien.'},
-  peds:{ko:'14세 이하는 소아청소년과에서 먼저 봐요.',en:'children 14 and under see a pediatrician first.',fr:'les enfants de 14 ans et moins voient d’abord un pédiatre.'}
+  peds:{ko:'14세 이하는 소아청소년과에서 먼저 봐요.',en:'children 14 and under see a pediatrician first.',fr:'les enfants de 14 ans et moins voient d’abord un pédiatre.'},
+  obgyn:{ko:'생리, 질 분비물, 임신 관련 증상은 산부인과에서 봐요.',en:'period, vaginal discharge and pregnancy concerns are seen in gynecology.',fr:'règles, pertes vaginales et grossesse relèvent de la gynécologie.'},
+  psy:{ko:'잠을 못 자거나 우울, 불안이 이어지면 정신건강의학과에서 상담할 수 있어요.',en:'ongoing sleep problems, low mood or anxiety can be talked through in psychiatry.',fr:'troubles du sommeil, humeur triste ou anxiété persistants : on peut en parler en psychiatrie.'}
 };
 const KW = {
-  im:['열','몸살','피곤','감기','오한','fever','\\bcold\\b','\\bflu\\b','tired','chills','fièvre','rhume','grippe','fatigu','frisson'],
-  resp:['기침','가래','숨','호흡','cough','phlegm','breath','wheez','toux','touss','crach','souffl','respir'],
-  gi:['배','복통','설사','속쓰','구토','토해','변비','소화','명치','메스꺼','stomach','belly','abdom','diarrh','vomit','nause','constipat','heartburn','ventre','vomi','nausée','estomac'],
-  ent:['목이','목 ','콧물','코막','귀','편도','재채기','throat','runny nose','stuffy','\\bears?\\b','sneez','tonsil','gorge','\\bnez\\b','oreille','éternu'],
-  neuro:['두통','머리','어지러','저림','headache','dizz','migraine','mal de tête','mal à la tête','vertige'],
-  ortho:['허리','무릎','어깨','관절','발목','삐','손목','back pain','knee','shoulder','joint','ankle','sprain','wrist','\\bdos\\b','genou','épaule','articul','cheville','entorse','poignet'],
-  derm:['가려','두드러기','발진','피부','여드름','itch','hives','rash','skin','acne','démang','urticaire','éruption','peau','bouton'],
-  uro:['소변','오줌','옆구리','방광','urin','\\bpee\\b','flank','my side','bladder','flanc','vessie'],
-  eye:['눈이','눈 ','충혈','시야','침침','\\beyes?\\b','vision','blurr','œil','yeux','\\bvue\\b'],
-  surg:['상처','베였','찢어','오른쪽 아랫배','wound','\\bcut\\b','lower right','plaie','coupure','en bas à droite']
+  im:['열','몸살','피곤','감기','오한','으슬','기운이 없','fever','\\bcold\\b','\\bflu\\b','tired','chills','feverish','body ?aches?','exhaust','fièvre','rhume','grippe','fatigu','frisson','courbatu','épuis'],
+  resp:['기침','가래','숨','호흡','천식','쌕쌕','cough','phlegm','breath','wheez','asthma','bronch','toux','touss','crach','souffl','respir','asthme'],
+  gi:['배','복통','설사','속쓰','구토','토해','토할','변비','소화','명치','메스꺼','체했','더부룩','장염','신물','배탈','stomach','belly','abdom','diarrh','vomit','nause','constipat','heartburn','throw(ing)? up','threw up','bloat','indigest','reflux','food poison','ventre','vomi','nausée','estomac','ballonn','mal au c(œ|oe)ur','intoxication alimentaire','brûlures? d.estomac'],
+  ent:['목이','목 ','콧물','코막','귀','편도','재채기','코피','이명','침 삼키','throat','runny nose','stuffy','\\bears?\\b','earache','sneez','tonsil','nosebleed','swallow','sinus','ringing in','gorge','\\bnez\\b','oreille','éternu','angine','avaler','acouphène','saigne du nez'],
+  neuro:['두통','머리','어지러','어질','저림','저려','손이 떨','headache','dizz','migraine','\\bvertigo','numb','tingl','tremor','mal de tête','mal à la tête','vertige','engourdi','fourmill','trembl'],
+  ortho:['허리','무릎','어깨','관절','발목','삐','손목','골절','부러','근육','담 걸','back pain','knee','shoulder','joint','ankle','sprain','wrist','fractur','broke (my|a)','broken','muscle','twisted','stiff neck','\\bhip\\b','\\bdos\\b','genou','épaule','articul','cheville','entorse','poignet','cassé','nuque','hanche','tordu'],
+  derm:['가려','두드러기','발진','피부','여드름','뾰루지','습진','물집','화상','itch','hives','rash','skin','acne','eczema','blister','\\bburn(ed|t)?\\b','sunburn','\\bmoles?\\b','démang','urticaire','éruption','peau','bouton','eczéma','ampoule','brûlé','coup de soleil'],
+  uro:['소변','오줌','옆구리','방광','잔뇨','혈뇨','urin','\\bpee\\b','flank','my side','bladder','flanc','vessie','pipi'],
+  eye:['눈이','눈 ','충혈','시야','침침','눈곱','다래끼','시력','\\beyes?\\b','vision','blurr','\\bstye','pink eye','conjunctiv','eyelid','œil','yeux','\\bvue\\b','conjonctiv','orgelet','paupière'],
+  surg:['상처','베였','찢어','오른쪽 아랫배','고름','종기','치질','항문','wound','\\bcut\\b','lower right','abscess','\\bpus\\b','hemorrhoid','\\banal\\b','plaie','coupure','en bas à droite','abcès','hémorroïde','furoncle'],
+  obgyn:['생리','월경','질 분비물','냉이','임신','period pain','my period','menstru','vaginal','pregnan','règles','vagin','pertes (blanches|vaginales)','enceinte'],
+  psy:['불면','잠을 못','잠이 안','우울','불안','공황','insomnia',"can['’]?t sleep",'depress','anxi','panic attack','insomnie','dors pas','dormir','déprim','dépress','angoiss','crise de panique']
 };
 const FLAGS = [
-  [/가슴이 쥐어|가슴 통증|가슴이 아파|chest pain|douleur (dans la |à la )?poitrine|douleur thoracique/i,{ko:'가슴 통증',en:'Chest pain',fr:'Une douleur thoracique'}],
-  [/숨을 못|숨이 막|can'?t breathe|cannot breathe|unable to breathe|ne peux pas respirer|n'arrive pas à respirer/i,{ko:'숨을 쉬기 힘듦',en:'Trouble breathing',fr:'Une difficulté à respirer'}],
-  [/마비|한쪽.{0,4}힘이 빠|말이 어눌|paraly|slurred|one side.{0,10}numb|paralys|parole confuse/i,{ko:'마비나 말 어눌함',en:'Weakness on one side or slurred speech',fr:'Une paralysie ou une parole confuse'}],
+  [/가슴이 쥐어|가슴 통증|가슴이 아파|가슴이 (답답|조여)|chest (pain|tightness|pressure)|tight chest|douleur (dans la |à la )?poitrine|douleur thoracique|poitrine (serrée|oppressée)|oppression (dans la |à la )?poitrine/i,{ko:'가슴 통증',en:'Chest pain',fr:'Une douleur thoracique'}],
+  [/숨을 못|숨이 막|숨(을|쉬기가?) ?(쉴 수 없|힘들)|can['’]?t breathe|cannot breathe|unable to breathe|struggling to breathe|difficulty breathing|ne peux pas respirer|n['’]arrive pas à respirer|du mal à respirer/i,{ko:'숨을 쉬기 힘듦',en:'Trouble breathing',fr:'Une difficulté à respirer'}],
+  [/마비|한쪽.{0,4}힘이 빠|말이 어눌|얼굴.{0,4}(한쪽|비뚤)|입이 돌아|paraly|slurred|one side.{0,10}numb|face.{0,6}droop|paralys|parole confuse|bouche de travers|visage.{0,10}(tombe|de travers)/i,{ko:'마비나 말 어눌함',en:'Weakness on one side or slurred speech',fr:'Une paralysie ou une parole confuse'}],
   [/의식|기절|쓰러|unconscious|passed out|faint|inconscien|évanoui/i,{ko:'의식 저하',en:'Loss of consciousness',fr:'Une perte de connaissance'}],
-  [/피를 토|vomiting blood|vomit(ed)? blood|vomi du sang/i,{ko:'피를 토함',en:'Vomiting blood',fr:'Des vomissements de sang'}],
-  [/경련|seizure|convulsion/i,{ko:'경련',en:'A seizure',fr:'Une convulsion'}]
+  [/피를 토|검은 변|혈변|vomiting blood|vomit(ed)? blood|blood in (my )?(stool|poo)|black stool|vomi du sang|sang dans (les|mes) selles|selles noires/i,{ko:'피를 토하거나 피가 섞인 변',en:'Blood in vomit or stool',fr:'Du sang dans les vomissements ou les selles'}],
+  [/경련|발작|seizure|convulsion|crise d.épilepsie/i,{ko:'경련',en:'A seizure',fr:'Une convulsion'}],
+  [/피가 (안 멈|멈추지|계속 나)|출혈이 심|피가 많이|bleeding (heavily|a lot|badly)|(won['’]?t|doesn['’]?t|can['’]?t) stop bleeding|bleeding (that )?(won['’]?t|doesn['’]?t) stop|saigne (beaucoup|abondamment)|saignement (abondant|qui ne s.arrête pas)|ne s.arrête pas de saigner/i,{ko:'심한 출혈',en:'Heavy bleeding',fr:'Un saignement abondant'}],
+  [/(입술|혀)(이|가) ?(퉁퉁 )?부어|throat.{0,8}closing|swollen (lips|tongue)|(lips|tongue) (is |are )?swelling|anaphyla|lèvres gonflées|langue gonflée|gorge.{0,10}se ferme/i,{ko:'심한 알레르기 반응',en:'A severe allergic reaction',fr:'Une réaction allergique grave'}],
+  [/머리가 깨질|(태어나서|평생) (가장|제일) 심한 두통|갑자기.{0,6}(심한|극심한) 두통|worst headache|sudden(ly)?.{0,10}severe headache|thunderclap|pire mal de tête|mal de tête.{0,12}(brutal|violent|insupportable)/i,{ko:'갑작스러운 심한 두통',en:'A sudden, severe headache',fr:'Un mal de tête brutal et intense'}],
+  [/죽고 싶|자살|스스로.{0,4}해치|kill myself|suicid|end my life|want to die|hurt myself|me suicider|envie de mourir|me tuer|me faire du mal/i,{ko:'스스로를 해치고 싶은 생각',en:'Thoughts of harming yourself',fr:'Des idées de vous faire du mal'},'mind']
 ];
+const MIND = {
+  ko:{body:'혼자 견디지 않아도 돼요. 지금 위험하다고 느끼면 119에 전화하거나 가까운 응급실로 가세요.', t109:'자살예방 상담전화', tip109:'24시간, 한국어로 이야기를 들어줘요. 한국어가 어려우면 119에 전화해 통역을 요청하세요.', call109:'109 전화하기'},
+  en:{body:'You don’t have to carry this alone. If you feel in danger now, call 119 or go to the nearest emergency room.', t109:'Suicide prevention line', tip109:'Open 24 hours, in Korean. If Korean is hard, call 119 and ask for an interpreter.', call109:'Call 109'},
+  fr:{body:'Vous n’avez pas à porter cela seul. Si vous vous sentez en danger maintenant, appelez le 119 ou allez aux urgences les plus proches.', t109:'Ligne de prévention du suicide', tip109:'Ouverte 24 h/24, en coréen. Si le coréen est difficile, appelez le 119 et demandez un interprète.', call109:'Appeler le 109'}
+};
 const SUGGEST = {
   ko:[['열이 나고 기침을 해요','기침'],['어제부터 배가 아프고 설사를 해요','설사'],['열이 나고 옆구리가 아파요','옆구리']],
   en:[['I have a fever and a cough','cough'],['My stomach hurts and I’ve had diarrhea since yesterday','diarrhea'],['I have a fever and pain in my side','side']],
@@ -518,7 +531,7 @@ function deid(t){
 // ===== Routing (rule-based demo) =====
 const has = (txt, list) => list.some(k => new RegExp(k,'i').test(txt));
 function redFlag(txt){
-  const f = FLAGS.find(([re])=>re.test(txt)); if(f) return L(f[1]);
+  const f = FLAGS.find(([re])=>re.test(txt)); S.flagKind=f&&f[2]||''; if(f) return L(f[1]);
   if(S.ans.chest==='yes') return L({ko:'가슴 답답함이나 통증',en:'Chest tightness or pain',fr:'Une oppression thoracique'});
   return null;
 }
@@ -1134,9 +1147,10 @@ function vEmergency(){
   const er=H.filter(h=>h.er).sort((a,b)=>a.walk-b.walk);
   return `${head(S.flag?T().chatTitle:N().er,true)}
   <div class="body">
-    ${S.flag?`<div class="alert"><b>${T().emTitle}</b><p style="font-size:14px">${esc(T().emBody(S.flag))}</p></div>`:`<div class="alert"><b>${N().er}</b><p style="font-size:14px">${esc(N().gbody.interp)}</p></div>`}
+    ${S.flag?`<div class="alert"><b>${T().emTitle}</b><p style="font-size:14px">${esc(S.flagKind==='mind'?L(MIND).body:T().emBody(S.flag))}</p></div>`:`<div class="alert"><b>${N().er}</b><p style="font-size:14px">${esc(N().gbody.interp)}</p></div>`}
     <a class="big red" href="tel:119">${T().call119}</a>
     <p class="sub">${T().tip119}</p>
+    ${S.flag&&S.flagKind==='mind'?`<div class="card"><div class="row"><h2>${L(MIND).t109}</h2><span class="mono" style="font-size:18px;color:var(--accent)">109</span></div><p class="sub" style="margin-top:6px">${L(MIND).tip109}</p><a class="big ghost" href="tel:109" style="margin-top:10px">${L(MIND).call109}</a></div>`:''}
     <div class="card"><div class="row"><h2>${T().l1330}</h2><span class="mono" style="font-size:18px;color:var(--accent)">1330</span></div><p class="sub" style="margin-top:6px">${T().tip1330}</p></div>
     <h2>${T().nearER}</h2>
     ${!er.length?(areaBusy()?skelRows(2):`<p class="sub">${LD().noneEr}</p>`):''}

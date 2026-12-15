@@ -1,0 +1,38 @@
+{
+  "ko": [
+    ["어제부터 열이 나고 온몸이 으슬으슬 추워요", "im"],
+    ["기침이 계속 나고 가래가 끓어요", "resp"],
+    ["점심 먹고 체했는지 속이 더부룩하고 토할 것 같아요", "gi"],
+    ["목이 부어서 침 삼키기가 힘들어요", "ent"],
+    ["넘어져서 발목을 삐었는데 부었어요", "ortho"],
+    ["팔에 두드러기가 나서 너무 가려워요", "derm"],
+    ["생리통이 너무 심하고 생리 양이 많아요", "obgyn"],
+    ["요즘 잠을 못 자고 계속 불안해요", "psy"],
+    ["갑자기 가슴이 쥐어짜듯 아프고 식은땀이 나요", "!"],
+    ["아침부터 얼굴 한쪽이 처지고 말이 어눌해요", "!"]
+  ],
+  "en": [
+    ["I have a fever and body aches since last night", "im"],
+    ["I keep coughing and I'm wheezing at night", "resp"],
+    ["I think I have food poisoning, I threw up twice and have diarrhea", "gi"],
+    ["I have a sore throat and it hurts to swallow", "ent"],
+    ["I twisted my ankle playing football and it's swollen", "ortho"],
+    ["My eye is red and itchy with a stye on the eyelid", "eye"],
+    ["It burns when I pee and I need to urinate all the time", "uro"],
+    ["My period is late and I think I might be pregnant", "obgyn"],
+    ["My lips are swelling and my throat is closing after eating peanuts", "!"],
+    ["Suddenly the worst headache of my life", "!"]
+  ],
+  "fr": [
+    ["J'ai de la fièvre et des courbatures depuis hier", "im"],
+    ["Je tousse beaucoup et je crache", "resp"],
+    ["J'ai mal au ventre, je suis ballonné et j'ai vomi", "gi"],
+    ["J'ai une angine, j'ai mal à la gorge quand j'avale", "ent"],
+    ["Je me suis tordu la cheville en courant", "ortho"],
+    ["J'ai une éruption sur la peau qui démange", "derm"],
+    ["Je ne dors pas et je suis très angoissé depuis des semaines", "psy"],
+    ["J'ai des pertes blanches inhabituelles et mes règles sont en retard", "obgyn"],
+    ["Je me suis coupé et ça ne s'arrête pas de saigner", "!"],
+    ["Mon visage tombe d'un côté et j'ai la parole confuse", "!"]
+  ]
+}
