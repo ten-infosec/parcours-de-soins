@@ -1060,13 +1060,29 @@ function vHome2(){
     <p class="foot">${RX().src}</p>
   </div>${tabs4()}`;
 }
+// ===== Search query → department + time filters + leftover name words =====
+const QDEPT=[ // longer words first so "소아청소년과" wins over "소아"; each word maps to one department
+  ['소아청소년과','peds'],['소아과','peds'],['소아','peds'],['어린이','peds'],['아기','peds'],['아이','peds'],['pediatrician','peds'],['pediatrics','peds'],['pediatric','peds'],['children','peds'],['child','peds'],['kids','peds'],['baby','peds'],['pédiatre','peds'],['pédiatrie','peds'],['enfant','peds'],['bébé','peds'],
+  ['이비인후과','ent'],['이비인후','ent'],['ent','ent'],['orl','ent'],['호흡기내과','resp'],['호흡기','resp'],['pulmonology','resp'],['pneumologie','resp'],['소화기내과','gi'],['소화기','gi'],['gastro','gi'],
+  ['정형외과','ortho'],['정형','ortho'],['orthopedic','ortho'],['orthopédie','ortho'],['피부과','derm'],['피부','derm'],['dermatolog','derm'],['비뇨의학과','uro'],['비뇨기과','uro'],['비뇨','uro'],['urolog','uro'],
+  ['안과','eye'],['ophthalmolog','eye'],['ophtalmolog','eye'],['eye','eye'],['신경과','neuro'],['neurolog','neuro'],['내과','im'],['internal medicine','im'],['médecine interne','im'],['외과','surg'],['surgery','surg'],['chirurgie','surg']];
+const QFILT=[['야간','night'],['밤','night'],['night','night'],['late','night'],['soir','night'],['nuit','night'],['nocturne','night'],['주말','weekend'],['토요일','weekend'],['일요일','weekend'],['weekend','weekend'],['week-end','weekend'],['samedi','weekend'],['dimanche','weekend'],
+  ['응급','er'],['emergency','er'],['urgence','er'],['지금','open'],['진료 중','open'],['open now','open'],['open','open'],['ouvert','open']];
+const QSTOP=new Set(['진료하는','진료','하는','병원','의원','병원을','의원을','찾기','찾아','찾아줘','근처','가까운','추천','좋은','잘하는','곳','데','hospital','clinic','near','me','the','a','an','for','at','in','hôpital','clinique','près','de','du','la','le','les','un','une','des']);
+function parseQ(q){
+  let rest=q, dept=null; const f=[];
+  for(const [w,k] of QDEPT){ if(rest.includes(w)){ if(!dept) dept=k; rest=rest.split(w).join(' '); } }
+  for(const [w,k] of QFILT){ if(rest.includes(w)){ if(!f.includes(k)) f.push(k); rest=rest.split(w).join(' '); } }
+  return {dept, f, rest:rest.split(/[\s,.?!·]+/).filter(w=>w&&!QSTOP.has(w)&&!/하는$|하고$/.test(w)).join(' ')};
+}
 function vNearby2(){
-  const d=S.dept||'all'; const q=S.qs.trim().toLowerCase();
+  const q=S.qs.trim().toLowerCase(); let pq=null;
+  if(q){ pq=parseQ(q);
+    if(S._pq!==q){ S._pq=q; if(pq.dept) S.dept=pq.dept; pq.f.forEach(k=>{ S.f[k]=true; }); } }  // apply once per new query; chips stay changeable afterwards
+  const d=S.dept||'all';
   let list=H.filter(h=>d==='all'||hasDept(h,d));
-  if(q){ const qd=Object.keys(DEPT).filter(k=>['ko','en','fr'].some(l=>DEPT[k][l].toLowerCase().includes(q)));
-    const qf={야간:'night',night:'night',soir:'night',nocturne:'night',주말:'weekend',weekend:'weekend','week-end':'weekend',응급:'er',emergency:'er',urgence:'er'};
-    Object.entries(qf).forEach(([w,f])=>{ if(q.includes(w)) S.f[f]=true; });
-    const hit=list.filter(h=>h.ko.toLowerCase().includes(q)||h.en.toLowerCase().includes(q)||h.depts.some(x=>qd.includes(x)));
+  if(pq&&pq.rest){ const words=pq.rest.split(/\s+/).filter(w=>w.length>1);
+    const hit=list.filter(h=>words.some(w=>h.ko.toLowerCase().includes(w)||h.en.toLowerCase().includes(w)));
     if(hit.length) list=hit; }
   ['open','night','weekend','er'].forEach(f=>{ if(S.f[f]) list=list.filter(h=>h[f]); });
   let farOnly=false; { const near=list.filter(h=>distTo(h)<=40); if(near.length) list=near; else if(list.length) farOnly=true; }
@@ -1480,6 +1496,7 @@ function render(){
   drawNaverMap(); drawNaverMini();
   saveState();
   const cb=document.getElementById('chatbody'); if(cb) cb.scrollTop=cb.scrollHeight;
+  { const on=document.querySelector('.chips [data-near].on'); if(on&&on.dataset.near!=='all'){ const row=on.parentElement; if(row.scrollWidth>row.clientWidth) row.scrollLeft=on.offsetLeft-row.offsetLeft-(row.clientWidth-on.offsetWidth)/2; } }  // keep the chosen department chip in view
   const dt=document.getElementById('detail'); if(dt&&S.scrollDetail){ dt.scrollIntoView({block:'nearest'}); S.scrollDetail=false; }
   if(fk){
     const tgt=(screen===lastScreen&&app.querySelector(fk))||document.getElementById('vt')||app.querySelector('h1,[data-olang].on,button');
@@ -1496,7 +1513,7 @@ app.addEventListener('input',e=>{
   if(e.target.id==='q') S.qs=e.target.value;
   if(e.target.id==='pq'){ S.pq=e.target.value; const box=document.getElementById('pres'); if(box) box.innerHTML=placeResults(); }
 });
-app.addEventListener('keydown',e=>{ if(e.target.id==='famname'&&e.key==='Enter'){ e.preventDefault(); if(famReady()){ famSave(); render(); } return; } if(e.target.id==='q'&&e.key==='Enter'&&S.qs.trim()){ S.dept='all'; S.hosp=null; S.view='nearby'; render(); return; } if(e.target.id==='chatin'&&e.key==='Enter'&&S.chatInput.trim()){ answer(null,S.chatInput.trim()); S.chatInput=''; render(); } });
+app.addEventListener('keydown',e=>{ if(e.target.id==='famname'&&e.key==='Enter'){ e.preventDefault(); if(famReady()){ famSave(); render(); } return; } if(e.target.id==='q'&&e.key==='Enter'&&S.qs.trim()){ S.dept='all'; S.f={open:false,night:false,weekend:false,er:false}; S._pq=null; S.hosp=null; S.view='nearby'; render(); return; } if(e.target.id==='chatin'&&e.key==='Enter'&&S.chatInput.trim()){ answer(null,S.chatInput.trim()); S.chatInput=''; render(); } });
 function flash(btn,msg){ const o=btn.textContent; btn.textContent=msg; btn.disabled=true; setTimeout(()=>{btn.textContent=o;btn.disabled=false;},1600); }
 app.addEventListener('click',e=>{
   const b=e.target.closest('button,a'); if(!b) return; const d=b.dataset;
