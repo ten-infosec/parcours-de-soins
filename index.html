@@ -171,6 +171,13 @@ ol.route .n{width:22px;height:22px;border-radius:50%;background:var(--accent);co
 .sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
 .sw.on{background:var(--accent)}.sw.on::after{left:21px}
 .ill{width:210px;height:170px}
+.splash{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:var(--card);border:none;padding:0 24px 28px;cursor:pointer;font:inherit;color:var(--ink);animation:sfade .5s ease}
+.splash .sflag{display:flex;width:64px;height:6px;border-radius:3px;overflow:hidden;margin-top:40%;opacity:0}
+.splash .smid{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.splash h1{font-size:30px;color:var(--accent);letter-spacing:-.01em;margin:6px 0 0}
+.splash p{font-size:16px;color:#4a4a46}
+.splash small{color:var(--sub);font-size:12px}
+@keyframes sfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .body>*{flex-shrink:0}
 </style>
 </head>
@@ -429,7 +436,7 @@ const Q = [
 
 // ===== State =====
 const nav = (navigator.language||'en').toLowerCase();
-const S = {lang: nav.startsWith('ko')?'ko':nav.startsWith('fr')?'fr':'en', onb:'lang', slide:0, here:'sinchon', perm:{loc:false,noti:false}, notis:[], fav:[], tk:null, qs:'', seg:1, banner:0, guide:null, showN:8, showN2:20, view:'home', draft:'', text:'', msgs:[], q:0, ans:{}, chatInput:'', top3:[], dept:null, level:1, recLevel:1, lvWhy:'mild', langOnly:true, sort:'rec', f:{open:false,night:false,weekend:false,er:false}, mode:'now', ticket:null, hosp:null, routeFor:null, showDeid:{}, day:'today', time:null, history:[], flag:null};
+const S = {lang: nav.startsWith('ko')?'ko':nav.startsWith('fr')?'fr':'en', onb:'splash', slide:0, here:'sinchon', perm:{loc:false,noti:false}, notis:[], fav:[], tk:null, qs:'', seg:1, banner:0, guide:null, showN:8, showN2:20, view:'home', draft:'', text:'', msgs:[], q:0, ans:{}, chatInput:'', top3:[], dept:null, level:1, recLevel:1, lvWhy:'mild', langOnly:true, sort:'rec', f:{open:false,night:false,weekend:false,er:false}, mode:'now', ticket:null, hosp:null, routeFor:null, showDeid:{}, day:'today', time:null, history:[], flag:null};
 const T = () => TX[S.lang];
 const L = o => o[S.lang] || o.en;
 const nm = h => S.lang==='ko' ? h.ko : h.en;
@@ -774,6 +781,10 @@ function illo(i){
   return `<svg class="ill" viewBox="0 0 210 170" aria-hidden="true"><rect x="40" y="36" width="130" height="86" rx="14" fill="${B}"/><rect x="56" y="56" width="98" height="9" rx="4.5" fill="#fff"/><rect x="56" y="74" width="74" height="9" rx="4.5" fill="#fff" opacity=".7"/><rect x="56" y="92" width="86" height="9" rx="4.5" fill="#fff" opacity=".7"/><rect x="40" y="130" width="130" height="5" rx="2.5" fill="${R}" opacity=".85"/><text x="150" y="58" font-size="14" fill="#fff" font-weight="700">가</text></svg>`;
 }
 function vOnb(){
+  if(S.onb==='splash') return `<button class="splash" data-onb="lang" aria-label="Start">
+    <div class="sflag"><i></i><i></i><i></i></div>
+    <div class="smid">${EM('hospital',96)}<h1>Parcours de soins</h1><p>${({ko:'건강 상담부터 맞춤 병원 추천까지',en:'From a health check to the right clinic for you',fr:'Du bilan de santé au bon médecin pour vous'})[S.lang]}</p></div>
+    <small>${({ko:'화면을 누르면 시작해요',en:'Tap to start',fr:'Touchez pour commencer'})[S.lang]}</small></button>`;
   if(S.onb==='lang') return `<div class="onb"><div class="mid" style="justify-content:center"><span class="lab">Parcours de soins</span><h1>${N().langQ}</h1><p class="sub">${N().langSub}</p>
     <div class="langpick">${[['ko','한국어'],['en','English'],['fr','Français']].map(([k,l])=>`<button class="${S.lang===k?'on':''}" data-olang="${k}">${l}<span>${S.lang===k?'✓':''}</span></button>`).join('')}</div></div>
     <button class="big" data-onb="intro">${N().next}</button></div>`;
@@ -1145,6 +1156,7 @@ app.addEventListener('click',e=>{
   render();
 });
 render();
+setTimeout(()=>{ if(S.onb==='splash'){ S.onb='lang'; render(); } }, 2200);
 setInterval(()=>{ if(S.tk&&S.tk.ahead>0&&!S.onb){ tickQueue(); if(S.view==='mine'||S.view==='home') render(); } }, 20000);
 }
 </script>
