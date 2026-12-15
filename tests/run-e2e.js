@@ -35,6 +35,8 @@ const SENT = {
       await page.waitForSelector('[data-open]', { timeout: 15000 });
       await page.click('[data-open]');
       await page.waitForSelector('[data-act="back"]');
+      const rom = await page.$$eval('h1 .rom', e => e.map(x => x.textContent));
+      if (lang === 'ko' ? rom.length : !(rom.length && /^[A-Z0-9(]/.test(rom[0]))) throw new Error('romanized name: ' + JSON.stringify(rom));
       await shot('hospital');
       await page.click('[data-act="back"]');
     });

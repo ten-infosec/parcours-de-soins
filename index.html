@@ -31,6 +31,7 @@ h1 em{font-style:normal;color:var(--accent)}
 h2{font-size:15px;margin:0}
 p{margin:0;line-height:1.65}
 .sub{color:var(--sub);font-size:13px}
+.rom{display:block;font-size:12.5px;font-weight:400;color:var(--sub);line-height:1.35;margin-top:1px;overflow-wrap:anywhere;letter-spacing:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
 textarea{width:100%;border:none;resize:none;font:inherit;font-size:15px;line-height:1.6;background:transparent;color:var(--ink);min-height:68px;outline:none}
 .pbtn{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:11px 18px;font-weight:700;font-size:14px;cursor:pointer;min-height:44px}
@@ -554,6 +555,62 @@ function clearSaved(){ S.history=[]; S.fav=[]; S.tk=null; S.ticket=null; Object.
 const T = () => TX[S.lang];
 const L = o => o[S.lang] || o.en;
 const nm = h => S.lang==='ko' ? h.ko : h.en;
+// ===== Romanized names (Revised Romanization of Korean, approximate) for EN/FR =====
+// Shown under Korean clinic names so a non-Korean reader can say and compare them. Signs, NAVER Map and staff use the Korean name.
+const ROM_I=['g','kk','n','d','tt','r','m','b','pp','s','ss','','j','jj','ch','k','t','p','h'];
+const ROM_V=['a','ae','ya','yae','eo','e','yeo','ye','o','wa','wae','oe','yo','u','wo','we','wi','yu','eu','ui','i'];
+const ROM_F=['','k','k','k','n','n','n','t','l','k','m','l','l','l','p','l','m','p','p','t','t','ng','t','t','k','t','p','t'];
+// final -> [final left behind, initial moved to a following ㅇ syllable]
+const ROM_LIA={1:[0,0],2:[0,1],3:[1,9],4:[0,2],5:[4,12],6:[0,2],7:[0,3],8:[0,5],9:[8,0],10:[8,6],11:[8,7],12:[8,9],13:[8,16],14:[8,17],15:[0,5],16:[0,6],17:[0,7],18:[17,9],19:[0,9],20:[0,10],22:[0,12],23:[0,14],24:[0,15],25:[0,16],26:[0,17],27:[0,11]};
+const ROM_K=[1,2,3,9,24], ROM_T=[7,19,20,22,23,25,27], ROM_P=[14,17,18,26];
+// Common parts of clinic names, split off as separate words so long names stay readable.
+const ROM_WORDS=['정신건강의학과','마취통증의학과','소아청소년과','가정의학과','재활의학과','영상의학과','비뇨의학과','진단검사의학과','이비인후과','정형외과','신경외과','성형외과','흉부외과','산부인과','비뇨기과','피부과','내과','안과','신경과','외과','치과','종합병원','요양병원','한방병원','의료재단','의료법인','의료원','의과대학','대학교','대학','병원','한의원','의원','약국','보건소','클리닉','메디컬','센터','연세','성모','서울'].sort((a,b)=>b.length-a.length);
+function romWord(w){
+  const syl=[...w].map(c=>{ const k=c.charCodeAt(0)-0xAC00; return (k>=0&&k<11172)?{i:Math.floor(k/588), v:Math.floor(k%588/28), f:k%28}:{c}; });
+  let out='';
+  for(let n=0;n<syl.length;n++){
+    const s=syl[n]; if(s.c!==undefined){ out+=s.c; continue; }
+    if(n===0||syl[n-1].c!==undefined) out+=ROM_I[s.i];
+    out+=ROM_V[s.v];
+    const nx=syl[n+1];
+    if(!nx||nx.c!==undefined){ out+=ROM_F[s.f]; continue; }
+    let f=s.f, ni=nx.i, init=null;
+    if(ni===11&&ROM_LIA[f]){ [f,ni]=ROM_LIA[f]; nx.i=ni; }
+    else if([27,6,15].includes(f)&&[0,3,12].includes(ni)){ ni={0:15,3:16,12:14}[ni]; nx.i=ni; f={27:0,6:4,15:8}[f]; }
+    else if(ni===5){
+      if(f===4||f===8){ f=8; init='l'; }
+      else if(f===16||f===21) init='n';
+      else if(ROM_K.includes(f)){ f=21; init='n'; }
+      else if(ROM_P.includes(f)){ f=16; init='n'; }
+      else if(ROM_T.includes(f)){ f=4; init='n'; }
+    } else if(ni===2||ni===6){
+      if(ROM_K.includes(f)) f=21; else if(ROM_T.includes(f)) f=4; else if(ROM_P.includes(f)||f===10) f=16;
+      else if(f===8&&ni===2) init='l';
+    }
+    out+=ROM_F[f]+(init!==null?init:ROM_I[ni]);
+  }
+  return out;
+}
+const romCache=new Map();
+function romanize(name){
+  if(!name) return '';
+  if(romCache.has(name)) return romCache.get(name);
+  const parts=[];
+  const clean=String(name).replace(/^\((의|주|재|사)\)\s*/,'').replace(/\([^)]*[\u4E00-\u9FFF][^)]*\)/g,'');
+  clean.split(/\s+/).forEach(chunk=>{
+    let buf='', p=0;
+    while(p<chunk.length){
+      const w=ROM_WORDS.find(x=>chunk.startsWith(x,p));
+      if(chunk[p]==='('||chunk[p]===')'){ if(buf) parts.push(buf); buf=''; parts.push(chunk[p]); p++; continue; }
+      if(w){ if(buf) parts.push(buf); buf=''; parts.push(w); p+=w.length; }
+      else { buf+=chunk[p]; p++; }
+    }
+    if(buf) parts.push(buf);
+  });
+  const r=parts.map(romWord).filter(Boolean).map(x=>x.replace(/[a-z]/,c=>c.toUpperCase())).join(' ').replace(/\s+([)\],.])/g,'$1').replace(/([(\[])\s+/g,'$1');
+  romCache.set(name,r); return r;
+}
+const romLine = name => S.lang==='ko' ? '' : `<span class="rom" lang="ko-Latn">${esc(romanize(name))}</span>`;
 const stName = s => S.lang==='ko' ? STN[s].ko : STN[s].en;
 
 // ===== On-device de-identification (demo) =====
@@ -659,7 +716,7 @@ function lines(st){ return STN[st].lines.map(l=>`<span class="line" style="backg
 function hosCard(h,i,showWhy){
   const me=S.lang;
   return `<div class="card hcard" style="${h.open?'':'opacity:.6'}${S.hosp===h.id?';border-color:var(--accent)':''}">
-    <div class="row"><b style="font-size:15px">${esc(nm(h))}</b><span class="tag ${i===0&&h.open?'blue':''}">${h.open?(i===0?T().best:esc(L(LV[h.lv])[0])):T().closed}</span></div>
+    <div class="row"><b style="font-size:15px">${esc(nm(h))}${romLine(h.ko)}</b><span class="tag ${i===0&&h.open?'blue':''}">${h.open?(i===0?T().best:esc(L(LV[h.lv])[0])):T().closed}</span></div>
     <div class="meta">${h.real?`<span>${esc(typeLabel(h))}</span>${h.doc?`<span>·</span><span>${RX().docs(h.doc)}</span>`:''}`:`<span class="star">★ ${h.rate.toFixed(1)}</span><span>${T().reviews(h.rev)}</span><span>·</span>${h.langs.map(l=>`<span class="lang ${l===me?'me':''}">${LANGTAG[l]}</span>`).join('')}`}</div>
     <div class="meta">${lines(h.st)}<span>${esc(T().stn(stName(h.st)))} ${T().exit(h.exit)} · ${T().walk(h.walk)}</span></div>
     <div class="meta">${openTag(h)}${h.night?`<span class="tag">${X().fNight}</span>`:''}${h.weekend?`<span class="tag">${X().fWeekend}</span>`:''}${h.er?`<span class="tag" style="color:var(--red)">${X().fEr}</span>`:''}</div>
@@ -926,7 +983,7 @@ function vOnb(){
 // --- home
 function topBar(){ return `<div class="top"><button class="locbtn" data-act="loc">${DI.pin}<span>${S.here==='me'?GX().meNear:esc(N().near(stName(S.here)))} ⌄${!S.perm.loc?`<br><small>${N().locOff}</small>`:S.meFar?`<br><small>${GX().far}</small>`:S.geoErr?`<br><small>${GX().err}</small>`:''}</span></button>
   <div style="display:flex"><button class="icon" data-tab="mine" aria-label="${N().favT}">${DI.heart}</button><button class="icon" data-act="noti" aria-label="${N().notiTitle}" style="position:relative">${DI.bell}${S.notis.some(n=>!n.read)?'<i class="badge"></i>':''}</button></div></div>`; }
-function hRow(h){ return `<div class="hrow"><div class="thumb">${facade(h.ko+h.en.slice(0,0)===h.ko?nm(h):nm(h), h.lv>1?'big':'')}</div><button class="info" data-open="${h.id}"><b>${esc(nm(h))}</b>
+function hRow(h){ return `<div class="hrow"><div class="thumb">${facade(h.ko+h.en.slice(0,0)===h.ko?nm(h):nm(h), h.lv>1?'big':'')}</div><button class="info" data-open="${h.id}"><b>${esc(nm(h))}${romLine(h.ko)}</b>
   <span class="meta">${openTag(h)}</span>
   <span class="meta"><span>${N().walkMin(distTo(h))}</span><span>·</span>${lines(h.st)}<span>${esc(stName(h.st))}</span></span>
   <span class="meta">${h.real?`<span>${esc((S.view==='nearby'&&S.dept&&S.dept!=='all'&&h.depts.includes(S.dept)?[S.dept].concat(h.depts.filter(x=>x!==S.dept)):h.depts).slice(0,3).map(d=>L(DEPT[d]||DEPT.im)).join(' · '))}</span>${h.doc?`<span>·</span><span>${RX().docs(h.doc)}</span>`:''}`:`<span class="star">★ ${h.rate.toFixed(1)}</span><span>(${h.rev})</span><span>·</span><span>${esc(L(DEPT[h.depts[0]]))}</span>`}</span></button>
@@ -982,7 +1039,7 @@ function vNearby2(){
 }
 function hosDetail(h){
   const dept = h.depts.includes(S.dept)?S.dept:h.depts[0];
-  return `<div class="card hcard" id="detail" style="border-color:var(--accent)"><div class="row"><b style="font-size:16px">${esc(nm(h))}</b><span class="tag">${esc(L(LV[h.lv])[0])}</span></div>
+  return `<div class="card hcard" id="detail" style="border-color:var(--accent)"><div class="row"><b style="font-size:16px">${esc(nm(h))}${romLine(h.ko)}</b><span class="tag">${esc(L(LV[h.lv])[0])}</span></div>
     <span class="sub">${esc(L(h.spec))}</span>
     ${h.real?`<span class="sub" style="font-size:12.5px">${esc(h.addr)}${h.tel?` · ${esc(h.tel)}`:''}</span>${hoursTable(h)}`:`<div class="meta">${h.langs.map(l=>`<span class="lang ${l===S.lang?'me':''}">${LANGTAG[l]}</span>`).join('')}</div>`}
     <div class="meta">${lines(h.st)}<span>${esc(T().stn(stName(h.st)))} ${T().exit(h.exit)} · ${T().walk(h.walk)}</span></div>
@@ -992,9 +1049,9 @@ function hosDetail(h){
 }
 // ===== Hospital detail screen (own view) =====
 const HDT = {
-  ko:{title:'병원 정보', detail:'자세히 보기', hours:'진료시간', today:'오늘', lunch:'점심시간', noLunch:'점심시간 정보 없음', depts:'진료과', doctors:'의사 수', docN:n=>`${n}명`, docUnk:'정보 없음', addr:'주소', loc:'위치', subway:'지하철로 가기', call:'전화하기', noTel:'전화번호가 공공데이터에 없어요', copy:'주소 복사', copied:'복사했어요', hrsNote:'공휴일이나 사정에 따라 바뀔 수 있어요. 가기 전에 전화로 확인하세요.', noHrsNote:'이 병원은 진료시간이 공공데이터에 없어요. 가기 전에 전화로 확인하세요.', distance:m=>`기준 위치에서 걸어서 약 ${m}분`, src:'이름, 주소, 전화, 진료과, 의사 수, 진료시간: 건강보험심사평가원 공공데이터 (2026년 9월). 평점, 사용 언어, 대기 시간은 공공데이터에 없어 보여 주지 않아요.'},
-  en:{title:'Clinic details', detail:'See details', hours:'Opening hours', today:'Today', lunch:'Lunch break', noLunch:'Lunch break not listed', depts:'Departments', doctors:'Doctors', docN:n=>`${n}`, docUnk:'Not listed', addr:'Address', loc:'Location', subway:'By subway', call:'Call', noTel:'No phone number in the public data', copy:'Copy address', copied:'Copied', hrsNote:'Hours can change on public holidays. Call before you go.', noHrsNote:'Opening hours for this clinic are not in the public data. Call before you go.', distance:m=>`About ${m} min on foot from your base point`, src:'Name, address, phone, departments, doctor count and hours: HIRA public data (Sept 2026). Ratings, languages and waiting times are not in the public data, so they are not shown.'},
-  fr:{title:'Fiche de l’établissement', detail:'Voir la fiche', hours:'Horaires', today:'Aujourd’hui', lunch:'Pause déjeuner', noLunch:'Pause déjeuner non indiquée', depts:'Spécialités', doctors:'Médecins', docN:n=>`${n}`, docUnk:'Non indiqué', addr:'Adresse', loc:'Emplacement', subway:'En métro', call:'Appeler', noTel:'Pas de numéro dans les données publiques', copy:'Copier l’adresse', copied:'Copié', hrsNote:'Les horaires peuvent changer les jours fériés. Appelez avant de venir.', noHrsNote:'Les horaires de cet établissement ne figurent pas dans les données publiques. Appelez avant de venir.', distance:m=>`Environ ${m} min à pied du point de départ`, src:'Nom, adresse, téléphone, spécialités, nombre de médecins et horaires : données publiques HIRA (sept. 2026). Notes, langues et attente ne figurent pas dans ces données et ne sont pas affichées.'}
+  ko:{romNote:'', title:'병원 정보', detail:'자세히 보기', hours:'진료시간', today:'오늘', lunch:'점심시간', noLunch:'점심시간 정보 없음', depts:'진료과', doctors:'의사 수', docN:n=>`${n}명`, docUnk:'정보 없음', addr:'주소', loc:'위치', subway:'지하철로 가기', call:'전화하기', noTel:'전화번호가 공공데이터에 없어요', copy:'주소 복사', copied:'복사했어요', hrsNote:'공휴일이나 사정에 따라 바뀔 수 있어요. 가기 전에 전화로 확인하세요.', noHrsNote:'이 병원은 진료시간이 공공데이터에 없어요. 가기 전에 전화로 확인하세요.', distance:m=>`기준 위치에서 걸어서 약 ${m}분`, src:'이름, 주소, 전화, 진료과, 의사 수, 진료시간: 건강보험심사평가원 공공데이터 (2026년 9월). 평점, 사용 언어, 대기 시간은 공공데이터에 없어 보여 주지 않아요.'},
+  en:{romNote:'Latin spelling to help you read the name. Signs and NAVER Map use the Korean name above.', title:'Clinic details', detail:'See details', hours:'Opening hours', today:'Today', lunch:'Lunch break', noLunch:'Lunch break not listed', depts:'Departments', doctors:'Doctors', docN:n=>`${n}`, docUnk:'Not listed', addr:'Address', loc:'Location', subway:'By subway', call:'Call', noTel:'No phone number in the public data', copy:'Copy address', copied:'Copied', hrsNote:'Hours can change on public holidays. Call before you go.', noHrsNote:'Opening hours for this clinic are not in the public data. Call before you go.', distance:m=>`About ${m} min on foot from your base point`, src:'Name, address, phone, departments, doctor count and hours: HIRA public data (Sept 2026). Ratings, languages and waiting times are not in the public data, so they are not shown.'},
+  fr:{romNote:'Transcription en lettres latines pour vous aider à lire le nom. L’enseigne et NAVER Map utilisent le nom coréen ci-dessus.', title:'Fiche de l’établissement', detail:'Voir la fiche', hours:'Horaires', today:'Aujourd’hui', lunch:'Pause déjeuner', noLunch:'Pause déjeuner non indiquée', depts:'Spécialités', doctors:'Médecins', docN:n=>`${n}`, docUnk:'Non indiqué', addr:'Adresse', loc:'Emplacement', subway:'En métro', call:'Appeler', noTel:'Pas de numéro dans les données publiques', copy:'Copier l’adresse', copied:'Copié', hrsNote:'Les horaires peuvent changer les jours fériés. Appelez avant de venir.', noHrsNote:'Les horaires de cet établissement ne figurent pas dans les données publiques. Appelez avant de venir.', distance:m=>`Environ ${m} min à pied du point de départ`, src:'Nom, adresse, téléphone, spécialités, nombre de médecins et horaires : données publiques HIRA (sept. 2026). Notes, langues et attente ne figurent pas dans ces données et ne sont pas affichées.'}
 };
 const HD = () => HDT[S.lang];
 function weekTable(h){
@@ -1032,7 +1089,7 @@ function vHos(){
   const fav=S.fav.includes(h.id);
   return `${head(HD().title,true)}<div class="body hos">
     <div class="hhead"><div class="thumb">${facade(nm(h), h.lv>1?'big':'')}</div><div style="flex:1;min-width:0">
-      <h1>${esc(nm(h))}</h1>
+      <h1>${esc(nm(h))}${romLine(h.ko)}</h1>${S.lang==='ko'?'':`<p class="sub" style="font-size:11.5px;margin:2px 0 4px">${HD().romNote}</p>`}
       <div class="meta"><span class="tag">${esc(typeLabel(h))}</span><span class="tag">${esc(L(LV[h.lv])[0])}</span>${h.er?`<span class="tag" style="color:var(--red)">${X().fEr}</span>`:''}</div>
       <div class="meta" style="margin-top:4px">${openTag(h)}</div></div>
       <button class="heart ${fav?'on':''}" data-fav="${h.id}" aria-label="♥" aria-pressed="${fav}">${fav?DI.heartF:DI.heart}</button></div>
@@ -1064,7 +1121,7 @@ function vPharm(){
   return `${head(N().pharmT,true)}<div class="body">
     <div class="note">${I.shield}<span>${RX().phNote}</span></div>
     ${!list.length?(areaBusy()?skelRows(4):emptyNear(LD().nonePh)):''}${list.length||failedGu.size?loadNote():''}
-    <div>${list.map(p=>`<div class="hrow"><div class="thumb">${facade(p.ko,'ph')}</div><div class="info" style="cursor:default"><b>${esc(S.lang==='ko'?p.ko:p.en)}</b>
+    <div>${list.map(p=>`<div class="hrow"><div class="thumb">${facade(p.ko,'ph')}</div><div class="info" style="cursor:default"><b>${esc(S.lang==='ko'?p.ko:p.en)}${romLine(p.ko)}</b>
       <span class="meta">${lines(p.st)}<span>${esc(T().stn(stName(p.st)))} ${T().exit(p.exit)} · ${T().walk(p.walk)}</span></span>
       <span class="meta"><span>${N().walkMin(distTo(p))}</span>${p.tel?`<a href="tel:${p.tel}" style="color:var(--accent)">${esc(p.tel)}</a>`:''}<button data-nroute="${p.id}" style="background:none;border:none;color:#03A94D;font-weight:700;cursor:pointer;padding:4px 0">${T().route} ↗</button></span></div></div>`).join('')}</div>
     ${S.lang!=='ko'?`<div class="kcard"><small>${X().showPharm}</small><p class="ko" lang="ko">처방전 약을 받으러 왔어요. ${langKo}로 복용 방법을 알려 주세요.</p></div>`:''}
@@ -1209,7 +1266,7 @@ function vEmergency(){
     <h2>${T().nearER}</h2>
     <div class="row" style="font-size:13px"><span class="sub">${E.base}: <b style="color:var(--ink)">${S.here==='me'?GX().meNear:esc(N().near(stName(S.here)))}</b></span><button class="txtbtn" data-act="loc">${E.change}</button></div>
     ${!er.length?(areaBusy()?skelRows(2):`<p class="sub">${LD().noneEr}</p>`):''}
-    ${er.slice(0,S.erN||5).map(({o,m})=>{ const w=Math.max(1,Math.round(m/75)); return `<div class="card ercard"><div class="row" style="gap:8px;align-items:flex-start"><b style="font-size:15px">${esc(o.n)}</b><span class="tag" style="flex:none">${esc(L(LV[o.lv])[0])}</span></div>
+    ${er.slice(0,S.erN||5).map(({o,m})=>{ const w=Math.max(1,Math.round(m/75)); return `<div class="card ercard"><div class="row" style="gap:8px;align-items:flex-start"><b style="font-size:15px">${esc(o.n)}${romLine(o.n)}</b><span class="tag" style="flex:none">${esc(L(LV[o.lv])[0])}</span></div>
       <div class="meta" style="margin-top:6px"><span><b style="color:var(--ink)">${E.km(m)}</b> · ${w<=40?E.walkM(w):E.taxi}</span></div>
       ${o.st&&STN[o.st]?`<div class="meta">${lines(o.st)}<span>${esc(T().stn(stName(o.st)))}${o.exit?' '+T().exit(o.exit):''} · ${T().walk(o.walk)}</span></div>`:''}
       ${o.addr?`<div class="sub" style="font-size:12px;margin-top:4px">${esc(o.addr)}</div>`:''}
@@ -1226,7 +1283,7 @@ function vBook(){
   const dl=T()[S.day];
   return `${head(T().bookTitle,true)}
   <div class="body">
-    <h1 style="font-size:21px">${esc(nm(h))}</h1>
+    <h1 style="font-size:21px">${esc(nm(h))}${romLine(h.ko)}</h1>
     <div class="levels" style="grid-template-columns:1fr 1fr">${['now','time'].map(m=>`<button class="lv ${S.mode===m?'on':''}" data-mode="${m}"><b>${X()[m==='now'?'modeNow':'modeTime']}</b>${m==='now'?X().queue(queueOf(h)):esc(L(DEPT[S.dept]))}</button>`).join('')}</div>
     ${S.mode==='now'?`<div class="card"><p style="font-size:14px;line-height:1.7">${esc(X().nowInfo(queueOf(h),h.wait))}</p></div>`:`
     <p class="sub">${esc(L(DEPT[S.dept]))} · ${esc(T().pickTime(dl))}</p>
@@ -1267,7 +1324,7 @@ function vDone(){
       </dl></div>`:''}
     <div class="card"><h2 style="margin-bottom:6px">${T().arrive}</h2>${routeList(h)}</div>
     <div class="card" style="display:flex;flex-direction:column;gap:10px"><h2>${X().pharmT}</h2><p class="sub">${X().pharmSub}</p>
-      ${ph.map(p=>`<div style="border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px"><div class="row"><b style="font-size:14px">${esc(S.lang==='ko'?p.ko:p.en)}</b>${p.night?`<span class="tag">${X().lateOpen}</span>`:''}</div><div class="meta">${lines(p.st)}<span>${esc(T().stn(stName(p.st)))} ${T().exit(p.exit)} · ${T().walk(p.walk)}</span></div><div class="meta">${p.langs.map(l=>`<span class="lang ${l===S.lang?'me':''}">${LANGTAG[l]}</span>`).join('')}</div></div>`).join('')}
+      ${ph.map(p=>`<div style="border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px"><div class="row"><b style="font-size:14px">${esc(S.lang==='ko'?p.ko:p.en)}${romLine(p.ko)}</b>${p.night?`<span class="tag">${X().lateOpen}</span>`:''}</div><div class="meta">${lines(p.st)}<span>${esc(T().stn(stName(p.st)))} ${T().exit(p.exit)} · ${T().walk(p.walk)}</span></div><div class="meta">${p.langs.map(l=>`<span class="lang ${l===S.lang?'me':''}">${LANGTAG[l]}</span>`).join('')}</div></div>`).join('')}
     </div>
     ${S.lang!=='ko'?`<div class="kcard"><small>${X().showPharm}</small><p class="ko" lang="ko">처방전 약을 받으러 왔어요. ${langKo}로 복용 방법을 알려 주세요.${S.ans.meds==='yes'?` 복용 중인 약·알레르기: ${esc(medsKo)}.`:''}</p></div>`:''}
     <button class="big ghost" data-act="home">${T().home}</button>
