@@ -535,11 +535,14 @@ const Q = [
 
 // ===== State =====
 const nav = (navigator.language||'en').toLowerCase();
-const S = {lang: nav.startsWith('ko')?'ko':nav.startsWith('fr')?'fr':'en', onb:'splash', slide:0, here:'sinchon', perm:{loc:false,noti:false}, notis:[], fav:[], tk:null, qs:'', seg:1, banner:0, guide:null, showN:8, showN2:20, view:'home', draft:'', text:'', msgs:[], q:0, ans:{}, chatInput:'', top3:[], dept:null, level:1, recLevel:1, lvWhy:'mild', langOnly:true, sort:'rec', f:{open:false,night:false,weekend:false,er:false}, mode:'now', ticket:null, hosp:null, routeFor:null, showDeid:{}, day:'today', time:null, history:[], flag:null};
+const S = {lang: nav.startsWith('ko')?'ko':nav.startsWith('fr')?'fr':'en', onb:'splash', slide:0, here:'sinchon', perm:{loc:false,noti:false}, notis:[], fav:[], tk:null, qs:'', seg:1, banner:0, guide:null, showN:8, showN2:20, view:'home', draft:'', text:'', msgs:[], q:0, ans:{}, chatInput:'', top3:[], dept:null, level:1, recLevel:1, lvWhy:'mild', langOnly:true, sort:'rec', f:{open:false,night:false,weekend:false,er:false}, mode:'now', ticket:null, hosp:null, routeFor:null, showDeid:{}, day:'today', time:null, history:[], flag:null, profiles:[], who:'', famName:'', famAge:null};
 // ===== Saved on this device: consultation history, saved clinics, check-in (localStorage) =====
 // Each saved clinic / check-in keeps a small copy of the HIRA record, so it still shows after a reload
 // even when its district file is not loaded (e.g. the base point is now elsewhere in Seoul).
 const STORE_KEY='pds.v1';
+// Family profiles: a nickname and an age group only. They pre-fill the age question of the consultation.
+const FAM_AGES=['kid','adult','senior'], FAM_MAX=6, FAM_MAXLEN=20;
+const famOf=id=>S.profiles.find(p=>p.id===id)||null;
 let storeLast='', storeOk=true;
 const savedH={};
 function toO(h){ return {id:h.id, n:h.ko, t:h.t, lv:h.lv, d:h.depts, st:h.st, exit:h.exit, walk:h.walk, lat:h.lat, lng:h.lng, addr:h.addr, tel:h.tel, doc:h.doc, h:h.hrsKnown?h.hrs:null, lunch:h.lunch, er:h.er, fl:(h.floor&&h.floor.ko||'1층').replace(/층$/,'')}; }
@@ -547,7 +550,7 @@ function saveState(){
   if(!storeOk) return;
   const keep=new Set(S.fav.concat(S.tk?[S.tk.hosp]:[])), hs={};
   keep.forEach(id=>{ const h=H.find(x=>x.id===id); if(h&&h.real) hs[id]=toO(h); else if(savedH[id]) hs[id]=savedH[id]; });
-  const data={v:1, history:S.history.slice(0,50).map(x=>({when:x.when.toISOString(), text:x.text, dept:x.dept, lv:x.lv})), fav:S.fav, tk:S.tk, hs};
+  const data={v:1, history:S.history.slice(0,50).map(x=>({when:x.when.toISOString(), text:x.text, dept:x.dept, lv:x.lv, who:x.who||undefined})), fav:S.fav, tk:S.tk, hs, prof:S.profiles};
   const str=JSON.stringify(data); if(str===storeLast) return;
   try{ localStorage.setItem(STORE_KEY,str); storeLast=str; }catch(err){ storeOk=false; }
 }
@@ -558,13 +561,14 @@ function loadState(){
   const okId=id=>typeof id==='string'&&id.length<80;
   if(data.hs&&typeof data.hs==='object') Object.values(data.hs).forEach(o=>{ if(o&&okId(o.id)&&Array.isArray(o.d)&&typeof o.lat==='number'&&typeof o.lng==='number'&&typeof o.n==='string') savedH[o.id]=o; });
   const known=id=>H.some(x=>x.id===id)||!!savedH[id];
-  if(Array.isArray(data.history)) S.history=data.history.filter(x=>x&&DEPT[x.dept]&&LV[x.lv]&&typeof x.text==='string'&&!isNaN(new Date(x.when))).slice(0,50).map(x=>({when:new Date(x.when), text:x.text, dept:x.dept, lv:x.lv}));
+  if(Array.isArray(data.history)) S.history=data.history.filter(x=>x&&DEPT[x.dept]&&LV[x.lv]&&typeof x.text==='string'&&!isNaN(new Date(x.when))).slice(0,50).map(x=>({when:new Date(x.when), text:x.text, dept:x.dept, lv:x.lv, who:typeof x.who==='string'?x.who.slice(0,FAM_MAXLEN):''}));
+  if(Array.isArray(data.prof)) S.profiles=data.prof.filter(p=>p&&okId(p.id)&&typeof p.name==='string'&&p.name.trim()&&FAM_AGES.includes(p.age)).slice(0,FAM_MAX).map(p=>({id:p.id, name:p.name.trim().slice(0,FAM_MAXLEN), age:p.age}));
   if(Array.isArray(data.fav)) S.fav=[...new Set(data.fav.filter(id=>okId(id)&&known(id)))];
   const tk=data.tk; if(tk&&okId(tk.hosp)&&known(tk.hosp)&&DEPT[tk.dept]&&typeof tk.no==='string'&&Number.isFinite(tk.ahead)&&Number.isFinite(tk.start)&&tk.start>0){ S.tk={hosp:tk.hosp, dept:tk.dept, no:tk.no.slice(0,12), ahead:Math.max(0,Math.min(tk.ahead,tk.start)), start:tk.start}; S.ticket=S.tk.no; }
   S.fav.concat(S.tk?[S.tk.hosp]:[]).forEach(needSaved);
 }
 function needSaved(id){ if(H.some(x=>x.id===id)||!savedH[id]) return; injectedH.add(id); H.push(toH(savedH[id])); }
-function clearSaved(){ S.history=[]; S.fav=[]; S.tk=null; S.ticket=null; Object.keys(savedH).forEach(k=>delete savedH[k]); storeLast=''; try{ localStorage.removeItem(STORE_KEY); }catch(err){} }
+function clearSaved(){ S.history=[]; S.fav=[]; S.tk=null; S.ticket=null; S.profiles=[]; S.who=''; Object.keys(savedH).forEach(k=>delete savedH[k]); storeLast=''; try{ localStorage.removeItem(STORE_KEY); }catch(err){} }
 const T = () => TX[S.lang];
 const L = o => o[S.lang] || o.en;
 const nm = h => S.lang==='ko' ? h.ko : h.en;
@@ -667,15 +671,18 @@ function careLevel(){
   if(S.ans.age==='senior' && S.ans.fever==='high') return [2,'elder'];
   return [1,'mild'];
 }
-function questions(){ return Q.filter(q => (!q.when || q.when.test(S.text)) && (!q.foreign || S.lang!=='ko')); }
+function questions(){ return Q.filter(q => (!q.when || q.when.test(S.text)) && (!q.foreign || S.lang!=='ko') && !(q.key==='age' && S.preAge)); }
 function optLabel(q,id,lang){ const o=q.o.find(x=>x[0]===id); return o ? (o[1][lang]||o[1].en) : id; }
 
 function startConsult(text){
   const d=deid(text);
-  Object.assign(S,{text, msgs:[], q:0, ans:{}, hosp:null, time:null, routeFor:null, showDeid:{}, meds:'', awaitMeds:false, ticket:null, mode:'now'});
+  const pf=famOf(S.who);
+  Object.assign(S,{text, msgs:[], q:0, ans:{}, hosp:null, time:null, routeFor:null, showDeid:{}, meds:'', awaitMeds:false, ticket:null, mode:'now', preAge:pf?{name:pf.name, age:pf.age}:null});
+  if(pf) S.ans.age=pf.age;
   S.msgs.push({who:'me', text, sent:d.text, found:d.found});
   const f=redFlag(text); if(f){ S.flag=f; S.view='emergency'; return; }
   S.msgs.push({who:'ai', text:T().thanks});
+  if(pf) S.msgs.push({who:'ai', prof:true});
   S.msgs.push({who:'ai', qi:0});
   S.view='chat';
 }
@@ -695,7 +702,7 @@ function finish(){
   [S.recLevel,S.lvWhy]=careLevel(); S.level=S.recLevel;
   S.langOnly=false; S.sort='rec'; S.showN=8;
   S.view='result';
-  S.history.unshift({when:new Date(), text:deid(S.text).text, dept:S.dept, lv:S.recLevel});
+  S.history.unshift({when:new Date(), text:deid(S.text).text, dept:S.dept, lv:S.recLevel, who:S.preAge?S.preAge.name:''});
 }
 function ranked(dept, level){
   const me=S.lang;
@@ -988,7 +995,7 @@ function installCard(){
   return `<div class="card" id="install"><h2>${PW().t}</h2>${body}${swOk()?`<p class="sub" style="margin-top:8px;font-size:12.5px">${PW().off}</p>`:''}</div>`;
 }
 const TAB_OF = {place:'home',home:'home',nearby:'home',pharm:'home',guide:'home',noti:'home',start:'consult',chat:'consult',result:'consult',emergency:'home',book:'consult',done:'consult',ask:'consult',mine:'mine',more:'more',hos:'home'};
-function tabs4(){ const cur=TAB_OF[S.view]||'home'; const t=(id,ic,lab)=>`<button class="tab ${cur===id?'on':''}" data-tab="${id}">${ic}<span>${lab}</span></button>`; return `<nav class="tabs tabs4">${t('home',DI.home,N().tHome)}${t('consult',I.steth,N().tConsult)}${t('mine',DI.doc,N().tMine)}${t('more',DI.more,N().tMore)}</nav>`; }
+function tabs4(){ const cur=S.view==='fam'?(S.famBack==='start'?'consult':'more'):(TAB_OF[S.view]||'home'); const t=(id,ic,lab)=>`<button class="tab ${cur===id?'on':''}" data-tab="${id}">${ic}<span>${lab}</span></button>`; return `<nav class="tabs tabs4">${t('home',DI.home,N().tHome)}${t('consult',I.steth,N().tConsult)}${t('mine',DI.doc,N().tMine)}${t('more',DI.more,N().tMore)}</nav>`; }
 const basePt = () => (S.here==='me'&&S.me) ? S.me : (STN[S.here]||STN.sinchon);
 const distTo = h => { const b=basePt(); return (h.lat&&b.lat) ? Math.max(1,Math.round(metersBetween(h.lat,h.lng,b.lat,b.lng)/75)) : h.walk + (h.st===S.here?0:8); };
 function locate(cb){ if(!navigator.geolocation){ S.geoErr='unsupported'; cb&&cb(); return; } navigator.geolocation.getCurrentPosition(pos=>{ S.me={lat:pos.coords.latitude,lng:pos.coords.longitude}; S.meFar = !inSeoul(S.me); S.here = S.meFar ? 'sinchon' : 'me'; S.geoErr=null; cb&&cb(); }, ()=>{ S.geoErr='denied'; cb&&cb(); }, {enableHighAccuracy:true, timeout:8000, maximumAge:60000}); }
@@ -1089,6 +1096,52 @@ function hosDetail(h){
     ${S.routeFor===h.id?routeList(h):''}</div>`;
 }
 // ===== Hospital detail screen (own view) =====
+const FAMT = {
+  ko:{title:'가족 프로필', who:'누구의 증상인가요?', ask:'선택 안 함', add:'+ 가족 추가', moreP:'자주 상담하는 가족을 별명과 나이대로 저장해 두면, 상담에서 나이대 질문을 건너뛰어요. 이름 대신 별명을 써 주세요.', manage:'가족 프로필 관리',
+    cnt:n=>`가족 프로필 ${n}개`, none:'아직 저장한 프로필이 없어요.', name:'별명', namePh:'예: 엄마, 첫째', age:'나이대', save:'프로필 저장', del:n=>`${n} 삭제`, saved:n=>`‘${n}’ 프로필을 저장했어요.`, deleted:n=>`‘${n}’ 프로필을 삭제했어요.`,
+    full:n=>`프로필은 ${n}개까지 저장할 수 있어요.`, dup:'같은 별명이 이미 있어요.', note:'별명과 나이대만 이 브라우저에 저장돼요. 서버로 보내지 않고, 더보기 > ‘저장된 정보 모두 삭제’로 지울 수 있어요.',
+    kid:'어린이', adult:'성인', senior:'어르신', pre:(n,a)=>`‘${n}’ 프로필로 나이대를 채웠어요: ${a}. 다르면 상담 시작 화면에서 ‘선택 안 함’을 고르세요.`, using:(n,a)=>`${n}(${a})의 상담으로 진행해요. 나이대 질문은 건너뛰어요.`},
+  en:{title:'Family profiles', who:'Who is this for?', ask:'Not set', add:'+ Add family member', moreP:'Save the people you often check for with a nickname and age group, and the consultation will skip the age question. Use a nickname, not a full name.', manage:'Manage family profiles',
+    cnt:n=>n===1?'1 family profile':`${n} family profiles`, none:'No profiles saved yet.', name:'Nickname', namePh:'e.g. Mum, Leo', age:'Age group', save:'Save profile', del:n=>`Delete ${n}`, saved:n=>`Profile “${n}” saved.`, deleted:n=>`Profile “${n}” deleted.`,
+    full:n=>`You can save up to ${n} profiles.`, dup:'That nickname is already used.', note:'Only the nickname and age group are stored, in this browser. Nothing is sent to a server. Delete them any time with More > “Delete all saved data”.',
+    kid:'Child', adult:'Adult', senior:'Older adult', pre:(n,a)=>`Age group filled in from the profile “${n}”: ${a}. If that is wrong, choose “Not set” on the consultation start screen.`, using:(n,a)=>`This consultation is for ${n} (${a}). The age question will be skipped.`},
+  fr:{title:'Profils de la famille', who:'Pour qui ?', ask:'Non précisé', add:'+ Ajouter un proche', moreP:'Enregistrez les proches pour qui vous consultez souvent avec un surnom et une tranche d’âge : la consultation sautera la question de l’âge. Utilisez un surnom, pas un nom complet.', manage:'Gérer les profils',
+    cnt:n=>n===1?'1 profil de la famille':`${n} profils de la famille`, none:'Aucun profil enregistré.', name:'Surnom', namePh:'ex. Maman, Léo', age:'Tranche d’âge', save:'Enregistrer le profil', del:n=>`Supprimer ${n}`, saved:n=>`Profil « ${n} » enregistré.`, deleted:n=>`Profil « ${n} » supprimé.`,
+    full:n=>`Vous pouvez enregistrer jusqu’à ${n} profils.`, dup:'Ce surnom existe déjà.', note:'Seuls le surnom et la tranche d’âge sont enregistrés, dans ce navigateur. Rien n’est envoyé à un serveur. Supprimez-les quand vous voulez via Plus > « Tout supprimer ».',
+    kid:'Enfant', adult:'Adulte', senior:'Senior', pre:(n,a)=>`Tranche d’âge reprise du profil « ${n} » : ${a}. Si ce n’est pas la bonne, choisissez « Non précisé » sur l’écran de départ de la consultation.`, using:(n,a)=>`Consultation pour ${n} (${a}). La question de l’âge sera sautée.`}
+};
+const FM = () => FAMT[S.lang];
+const famAgeL = a => `${FM()[a]} · ${optLabel(Q.find(x=>x.key==='age'),a,S.lang)}`;
+const famReady = () => !!(S.famName.trim() && FAM_AGES.includes(S.famAge) && S.profiles.length<FAM_MAX);
+function famSave(){
+  const name=S.famName.trim().slice(0,FAM_MAXLEN);
+  if(S.profiles.some(p=>p.name.toLowerCase()===name.toLowerCase())){ S.famMsg=FM().dup; return; }
+  const id='p'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
+  S.profiles.push({id, name, age:S.famAge}); S.famName=''; S.famAge=null; S.famMsg=FM().saved(name);
+  if(S.famBack==='start') { S.who=id; S.view='start'; }
+}
+function whoPicker(){
+  const pf=famOf(S.who);
+  return `<div role="group" aria-label="${esc(FM().who)}"><span class="sub" style="display:block;margin-bottom:6px">${FM().who}</span>
+    <div class="chips"><button class="chip ${pf?'':'on'}" data-who="" aria-pressed="${!pf}" style="min-height:44px">${FM().ask}</button>${S.profiles.map(p=>`<button class="chip ${S.who===p.id?'on':''}" data-who="${esc(p.id)}" aria-pressed="${S.who===p.id}" style="min-height:44px">${esc(p.name)} · ${FM()[p.age]}</button>`).join('')}${S.profiles.length<FAM_MAX?`<button class="chip" data-act="fam" style="min-height:44px">${FM().add}</button>`:''}</div>
+    ${pf?`<p class="sub" style="margin-top:6px;font-size:12.5px">${esc(FM().using(pf.name,famAgeL(pf.age)))}</p>`:''}</div>`;
+}
+function vFam(){
+  const full=S.profiles.length>=FAM_MAX;
+  return `${head(FM().title,true)}<div class="body">
+    <p class="sub">${FM().moreP}</p>
+    ${S.famMsg?`<p role="status" style="font-size:14px">${esc(S.famMsg)}</p>`:''}
+    ${S.profiles.length?`<div>${S.profiles.map(p=>`<div class="card" style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span style="flex:1"><b style="display:block;font-size:15px">${esc(p.name)}</b><span class="sub" style="font-size:12.5px">${esc(famAgeL(p.age))}</span></span><button class="big ghost" data-famdel="${esc(p.id)}" aria-label="${esc(FM().del(p.name))}" style="flex:none;width:auto;min-height:44px;padding:0 16px">${S.lang==='ko'?'삭제':S.lang==='fr'?'Supprimer':'Delete'}</button></div>`).join('')}</div>`:`<p class="sub">${FM().none}</p>`}
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      ${full?`<p class="sub">${FM().full(FAM_MAX)}</p>`:`<label for="famname" class="sub">${FM().name}</label>
+      <label class="search"><input id="famname" maxlength="${FAM_MAXLEN}" autocomplete="off" placeholder="${esc(FM().namePh)}" value="${esc(S.famName)}"></label>
+      <span class="sub" id="famagel">${FM().age}</span>
+      <div class="chips" role="group" aria-labelledby="famagel">${FAM_AGES.map(a=>`<button class="chip ${S.famAge===a?'on':''}" data-famage="${a}" aria-pressed="${S.famAge===a}" style="min-height:44px">${esc(famAgeL(a))}</button>`).join('')}</div>
+      <button class="big" data-act="famsave" ${famReady()?'':'disabled'}>${FM().save}</button>`}
+    </div>
+    <p class="foot">${FM().note}</p>
+  </div>${tabs4()}`;
+}
 const HDT = {
   ko:{romNote:'', title:'병원 정보', detail:'자세히 보기', hours:'진료시간', today:'오늘', lunch:'점심시간', noLunch:'점심시간 정보 없음', depts:'진료과', doctors:'의사 수', docN:n=>`${n}명`, docUnk:'정보 없음', addr:'주소', loc:'위치', subway:'지하철로 가기', call:'전화하기', noTel:'전화번호가 공공데이터에 없어요', copy:'주소 복사', copied:'복사했어요', hrsNote:'공휴일이나 사정에 따라 바뀔 수 있어요. 가기 전에 전화로 확인하세요.', noHrsNote:'이 병원은 진료시간이 공공데이터에 없어요. 가기 전에 전화로 확인하세요.', distance:m=>`기준 위치에서 걸어서 약 ${m}분`, src:'이름, 주소, 전화, 진료과, 의사 수, 진료시간: 건강보험심사평가원 공공데이터 (2026년 9월). 평점, 사용 언어, 대기 시간은 공공데이터에 없어 보여 주지 않아요.'},
   en:{romNote:'Latin spelling to help you read the name. Signs and NAVER Map use the Korean name above.', title:'Clinic details', detail:'See details', hours:'Opening hours', today:'Today', lunch:'Lunch break', noLunch:'Lunch break not listed', depts:'Departments', doctors:'Doctors', docN:n=>`${n}`, docUnk:'Not listed', addr:'Address', loc:'Location', subway:'By subway', call:'Call', noTel:'No phone number in the public data', copy:'Copy address', copied:'Copied', hrsNote:'Hours can change on public holidays. Call before you go.', noHrsNote:'Opening hours for this clinic are not in the public data. Call before you go.', distance:m=>`About ${m} min on foot from your base point`, src:'Name, address, phone, departments, doctor count and hours: HIRA public data (Sept 2026). Ratings, languages and waiting times are not in the public data, so they are not shown.'},
@@ -1192,7 +1245,7 @@ function vMine(){
     ${S.fav.some(id=>H.find(x=>x.id===id))?`<div>${S.fav.map(id=>H.find(x=>x.id===id)).filter(Boolean).map(hRow).join('')}</div>`:`<p class="sub">${N().favNone}</p>`}
     <h2>${N().past}</h2>
     <p class="sub" style="font-size:12.5px">${storeOk?T().histNote:N().saveOff}</p>
-    ${S.history.length?S.history.map(x=>`<div class="card"><div class="row"><b style="font-size:14px">${esc(L(DEPT[x.dept]))} · ${esc(L(LV[x.lv])[0])}</b><span class="sub">${x.when.toLocaleString(S.lang==='ko'?'ko-KR':S.lang,{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span></div><p class="sub" style="margin-top:6px">${esc(x.text)}</p></div>`).join(''):`<p class="sub">${T().histNone}</p>`}
+    ${S.history.length?S.history.map(x=>`<div class="card"><div class="row"><b style="font-size:14px">${esc(L(DEPT[x.dept]))} · ${esc(L(LV[x.lv])[0])}${x.who?` · ${esc(x.who)}`:''}</b><span class="sub">${x.when.toLocaleString(S.lang==='ko'?'ko-KR':S.lang,{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span></div><p class="sub" style="margin-top:6px">${esc(x.text)}</p></div>`).join(''):`<p class="sub">${T().histNone}</p>`}
   </div>${tabs4()}`;
 }
 function vMore(){
@@ -1202,11 +1255,12 @@ function vMore(){
       <div class="set"><span>${N().setNoti}</span><button class="sw ${S.perm.noti?'on':''}" data-sw="noti" aria-label="${N().setNoti}" aria-pressed="${S.perm.noti}"></button></div>
       <button class="rowlink" data-act="replay"><b style="font-weight:400;font-size:14.5px">${N().replay}</b><span></span>›</button></div>
     ${installCard()}
+    <div class="card" id="famcard"><h2>${FM().title}</h2><p class="sub" style="margin-top:6px">${FM().moreP}</p><p class="sub" style="margin-top:6px;font-size:12.5px;color:var(--ink)">${FM().cnt(S.profiles.length)}</p><button class="big ghost" data-act="fam" style="width:100%;margin-top:10px">${FM().manage}</button></div>
     <div class="card" id="saved"><h2>${N().saveT}</h2><p class="sub" style="margin-top:6px">${storeOk?N().saveP:N().saveOff}</p>
-      <p class="sub" style="margin-top:6px;font-size:12.5px;color:var(--ink)">${N().savedCnt(S.history.length,S.fav.length)}</p>
+      <p class="sub" style="margin-top:6px;font-size:12.5px;color:var(--ink)">${N().savedCnt(S.history.length,S.fav.length)}${S.profiles.length?' '+FM().cnt(S.profiles.length):''}</p>
       ${S.clearMsg?`<p class="sub" role="status" style="margin-top:8px;color:var(--ink)">${N().clearDone}</p>`:''}
       ${S.clearAsk?`<p role="alert" style="margin-top:10px;font-size:14px">${N().clearAsk}</p><div style="display:flex;gap:8px;margin-top:8px"><button class="big ghost" data-act="clearno" style="flex:1">${N().clearNo}</button><button class="big" data-act="clearyes" style="flex:1">${N().clearYes}</button></div>`
-        :`<button class="big ghost" data-act="clearask" style="width:100%;margin-top:10px" ${S.history.length||S.fav.length||S.tk?'':'disabled'}>${N().clearBtn}</button>`}</div>
+        :`<button class="big ghost" data-act="clearask" style="width:100%;margin-top:10px" ${S.history.length||S.fav.length||S.tk||S.profiles.length?'':'disabled'}>${N().clearBtn}</button>`}</div>
     <div class="card"><h2>${T().aboutT}</h2><p class="sub" style="margin-top:6px">${esc(T().aboutP)}</p><p class="sub" style="margin-top:6px">${esc(T().aboutP2)}</p></div>
     <div class="card"><h2>${T().maker}</h2><p class="sub" style="margin-top:6px">엄태은 · github.com/ten-infosec</p><p class="sub" style="margin-top:6px;font-size:11.5px">Icons: Microsoft Fluent Emoji (MIT License)</p><p class="sub" style="margin-top:6px;font-size:11.5px">${esc(RX().src)}</p></div>
   </div>${tabs4()}`;
@@ -1242,6 +1296,7 @@ function vHome(){
     <div class="card" style="display:flex;flex-direction:column;gap:10px">
       <label for="sym" class="sub">${T().typeHere}</label>
       <textarea id="sym" placeholder="${esc(T().ph)}">${esc(S.draft)}</textarea>
+      ${whoPicker()}
       <div style="display:flex;justify-content:flex-end"><button class="pbtn" data-act="start" ${S.draft.trim()?'':'disabled'}>${T().start}</button></div>
     </div>
     <h2>${T().maybe}</h2>
@@ -1261,6 +1316,7 @@ function vChat(){
   <div class="progress"><i style="width:${pct}%"></i></div>
   <div class="body" id="chatbody" style="padding-top:14px">
     ${S.msgs.map((m,i)=>{
+      if(m.who==='ai'&&m.prof) return `<div class="msg ai">${esc(FM().pre(S.preAge?S.preAge.name:'',famAgeL(S.preAge?S.preAge.age:'adult')))}</div>`;
       if(m.who==='ai') return `<div class="msg ai">${esc(m.qi!==undefined?L(qs[m.qi]?qs[m.qi].t:Q[0].t):m.text)}</div>`;
       const txt = m.optOf ? optLabel(Q.find(x=>x.key===m.optOf),m.id,S.lang) : m.text;
       let h=`<div class="msg me">${esc(txt)}</div>`;
@@ -1393,7 +1449,7 @@ function vNearby(){
 function vAsk(){ return `${head(T().askTitle,true)}<div class="body"><div class="msg ai">${esc(T().askBody)}</div><div class="warn">${esc(L(L3_RULE))}</div><div class="note">${I.shield}<span>${T().askNote}</span></div></div>${tabs4()}`; }
 function vHistory(){
   return `${head(T().histTitle,false)}<div class="body"><div class="note">${I.shield}<span>${T().histNote}</span></div>
-    ${S.history.length?S.history.map(h=>`<div class="card"><div class="row"><b style="font-size:14px">${esc(L(DEPT[h.dept]))} · ${esc(L(LV[h.lv])[0])}</b><span class="sub">${h.when.toLocaleString(S.lang==='ko'?'ko-KR':S.lang,{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span></div><p class="sub" style="margin-top:6px">${esc(h.text)}</p></div>`).join(''):`<p class="sub">${T().histNone}</p>`}
+    ${S.history.length?S.history.map(h=>`<div class="card"><div class="row"><b style="font-size:14px">${esc(L(DEPT[h.dept]))} · ${esc(L(LV[h.lv])[0])}${h.who?` · ${esc(h.who)}`:''}</b><span class="sub">${h.when.toLocaleString(S.lang==='ko'?'ko-KR':S.lang,{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span></div><p class="sub" style="margin-top:6px">${esc(h.text)}</p></div>`).join(''):`<p class="sub">${T().histNone}</p>`}
   </div>${tabs4()}`;
 }
 function vProfile(){
@@ -1418,7 +1474,7 @@ function render(){
   ensureArea();
   let h;
   if(S.onb) h=vOnb();
-  else h=({home:vHome2,start:vHome,chat:vChat,result:vResult,emergency:vEmergency,book:vBook,done:vDone,nearby:vNearby2,ask:vAsk,pharm:vPharm,guide:vGuide,noti:vNoti,mine:vMine,more:vMore,place:vPlace,hos:vHos})[S.view]();
+  else h=({home:vHome2,start:vHome,chat:vChat,result:vResult,emergency:vEmergency,book:vBook,done:vDone,nearby:vNearby2,ask:vAsk,pharm:vPharm,guide:vGuide,noti:vNoti,mine:vMine,more:vMore,place:vPlace,hos:vHos,fam:vFam})[S.view]();
   while(liveMaps.length){ const m=liveMaps.pop(); try{ m.destroy(); }catch(err){} }
   app.innerHTML=h;
   drawNaverMap(); drawNaverMini();
@@ -1436,10 +1492,11 @@ function render(){
 app.addEventListener('input',e=>{
   if(e.target.id==='sym'){ S.draft=e.target.value; const b=app.querySelector('[data-act="start"]'); if(b) b.disabled=!S.draft.trim(); }
   if(e.target.id==='chatin') S.chatInput=e.target.value;
+  if(e.target.id==='famname'){ S.famName=e.target.value; const b=app.querySelector('[data-act="famsave"]'); if(b) b.disabled=!famReady(); }
   if(e.target.id==='q') S.qs=e.target.value;
   if(e.target.id==='pq'){ S.pq=e.target.value; const box=document.getElementById('pres'); if(box) box.innerHTML=placeResults(); }
 });
-app.addEventListener('keydown',e=>{ if(e.target.id==='q'&&e.key==='Enter'&&S.qs.trim()){ S.dept='all'; S.hosp=null; S.view='nearby'; render(); return; } if(e.target.id==='chatin'&&e.key==='Enter'&&S.chatInput.trim()){ answer(null,S.chatInput.trim()); S.chatInput=''; render(); } });
+app.addEventListener('keydown',e=>{ if(e.target.id==='famname'&&e.key==='Enter'){ e.preventDefault(); if(famReady()){ famSave(); render(); } return; } if(e.target.id==='q'&&e.key==='Enter'&&S.qs.trim()){ S.dept='all'; S.hosp=null; S.view='nearby'; render(); return; } if(e.target.id==='chatin'&&e.key==='Enter'&&S.chatInput.trim()){ answer(null,S.chatInput.trim()); S.chatInput=''; render(); } });
 function flash(btn,msg){ const o=btn.textContent; btn.textContent=msg; btn.disabled=true; setTimeout(()=>{btn.textContent=o;btn.disabled=false;},1600); }
 app.addEventListener('click',e=>{
   const b=e.target.closest('button,a'); if(!b) return; const d=b.dataset;
@@ -1471,6 +1528,11 @@ app.addEventListener('click',e=>{
   else if(d.act==='clearyes'){ clearSaved(); S.clearAsk=false; S.clearMsg=true; }
   else if(d.sw){ S.perm[d.sw]=!S.perm[d.sw]; if(d.sw==='loc'){ if(S.perm.loc) locate(render); else { S.me=null; S.here='sinchon'; } } }
   else if(d.act==='replay'){ S.onb='intro'; S.slide=0; }
+  else if(d.act==='fam'){ if(S.view!=='fam') S.famBack=S.view; S.famName=''; S.famAge=null; S.famMsg=''; S.view='fam'; }
+  else if(d.famage){ S.famAge=d.famage; S.famMsg=''; }
+  else if(d.act==='famsave'){ if(!famReady()) return; famSave(); }
+  else if(d.famdel){ const p=famOf(d.famdel); S.profiles=S.profiles.filter(x=>x.id!==d.famdel); if(S.who===d.famdel) S.who=''; S.famMsg=p?FM().deleted(p.name):''; }
+  else if(d.who!==undefined){ S.who=d.who; }
   else if(d.act==='start'){ if(!S.draft.trim()) return; startConsult(S.draft.trim()); S.draft=''; }
   else if(d.sug!==undefined){ startConsult(SUGGEST[S.lang][+d.sug][0]); }
   else if(d.ans){ answer(d.ans); }
@@ -1496,7 +1558,7 @@ app.addEventListener('click',e=>{
   else if(d.act==='home'){ S.view=S.tk?'mine':'home'; }
   else if(d.near){ S.dept=d.near; S.hosp=null; S.showN2=20; if(S.view!=='nearby'){ S.qs=''; S.view='nearby'; } }
   else if(d.act==='ask'){ S.view='ask'; }
-  else if(d.act==='back'){ if(S.view==='book'&&S.fromNear){ S.view=S.fromNear===true?'nearby':S.fromNear; S.fromNear=false; } else if(S.view==='hos'){ S.view=S.hosBack||'nearby'; if(S.view==='hos') S.view='nearby'; } else S.view=({chat:'start',result:'start',emergency:S.flag?'start':'home',book:'result',nearby:'home',ask:'start',pharm:'home',guide:'home',noti:'home',place:S.placeBack||'home'})[S.view]||'home'; if(S.view==='nearby'||S.view==='home') S.qs=S.view==='home'?'':S.qs; }
+  else if(d.act==='back'){ if(S.view==='book'&&S.fromNear){ S.view=S.fromNear===true?'nearby':S.fromNear; S.fromNear=false; } else if(S.view==='hos'){ S.view=S.hosBack||'nearby'; if(S.view==='hos') S.view='nearby'; } else S.view=({chat:'start',result:'start',emergency:S.flag?'start':'home',book:'result',nearby:'home',ask:'start',pharm:'home',guide:'home',noti:'home',place:S.placeBack||'home',fam:S.famBack||'more'})[S.view]||'home'; if(S.view==='nearby'||S.view==='home') S.qs=S.view==='home'?'':S.qs; }
   else return;
   render();
 });
