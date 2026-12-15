@@ -96,6 +96,18 @@ textarea{width:100%;border:none;resize:none;font:inherit;font-size:15px;line-hei
 .star{color:var(--accent);font-weight:700}
 .links{display:flex;gap:14px;font-size:13px}
 .links button{background:none;border:none;color:var(--accent);cursor:pointer;padding:6px 0;min-height:36px;font-weight:500}
+.locbox{background:var(--card);border:2px solid var(--red);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.locbox .kr{font-size:17px;line-height:1.6;font-weight:600;color:var(--ink);word-break:keep-all}
+.locbox .tr{font-size:13px;line-height:1.55;color:var(--sub)}
+.locacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.locacts a,.locacts button{min-height:56px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 8px;text-decoration:none;cursor:pointer}
+.locacts .full{grid-column:1/-1;background:var(--red);color:#fff;border-color:var(--red)}
+.calltimer{display:flex;justify-content:space-between;align-items:center;background:var(--redBg);border-radius:14px;padding:12px 14px;font-size:14px}
+.ersteps button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;font-size:14px;color:var(--ink);text-align:left;cursor:pointer;margin-top:6px}
+.ersteps button i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;color:#fff}
+.ersteps button[aria-pressed="true"] i{background:var(--red);border-color:var(--red)}
+.bigloc{position:fixed;inset:0;z-index:999;background:#fff;display:flex;flex-direction:column;gap:18px;padding:28px 22px;overflow:auto}
+.bigloc .kr{font-size:30px;line-height:1.45;font-weight:700;color:#111;word-break:keep-all}
 .alert{background:var(--redBg);border:1px solid #F5B8BC;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px}
 .alert b{color:#B0000C;font-size:17px}
 .big{width:100%;border:none;border-radius:16px;padding:15px;font-weight:700;font-size:15px;background:var(--accent);color:#fff;cursor:pointer;min-height:52px;text-align:center;text-decoration:none;display:block}
@@ -219,8 +231,8 @@ ol.route .n{width:22px;height:22px;border-radius:50%;background:var(--accent);co
 </head>
 <body>
 <div class="wrap"><div class="phone"><div class="flag" aria-hidden="true"><i></i><i></i><i></i></div><div id="app"></div></div></div>
-<script src="data/seoul/index.js"></script>
-<script src="data/seoul/er.js"></script>
+<script src="../data/seoul/index.js"></script>
+<script src="../data/seoul/er.js"></script>
 <script>
 {
 // ===== Icons =====
@@ -460,7 +472,7 @@ function toH(o){
 function bboxDist(p,b){ const la=Math.min(Math.max(p.lat,b[0]),b[2]), lo=Math.min(Math.max(p.lng,b[1]),b[3]); return metersBetween(p.lat,p.lng,la,lo); }
 function ensureArea(){
   if(!window.SEOUL) return; const b=basePt(); if(!b||!b.lat) return;
-  Object.entries(SEOUL.gu).forEach(([gu,g])=>{ if(loadedGu.has(gu)||loadingGu.has(gu)||failedGu.has(gu)) return; if(bboxDist(b,g.bbox)<1800){ loadingGu.add(gu); const sc=document.createElement('script'); sc.src='data/seoul/'+gu+'.js'; sc.onerror=()=>{ loadingGu.delete(gu); failedGu.add(gu); sc.remove(); render(); }; document.head.appendChild(sc); } });
+  Object.entries(SEOUL.gu).forEach(([gu,g])=>{ if(loadedGu.has(gu)||loadingGu.has(gu)||failedGu.has(gu)) return; if(bboxDist(b,g.bbox)<1800){ loadingGu.add(gu); const sc=document.createElement('script'); sc.src='../data/seoul/'+gu+'.js'; sc.onerror=()=>{ loadingGu.delete(gu); failedGu.add(gu); sc.remove(); render(); }; document.head.appendChild(sc); } });
 }
 // ===== Loading and empty states for district data =====
 const areaBusy = () => loadingGu.size>0;
@@ -897,7 +909,7 @@ const BANNER_ART = [
 ];
 const AI_ART = `<svg width="96" height="78" viewBox="0 0 96 78" aria-hidden="true" style="align-self:flex-end"><rect x="26" y="4" width="44" height="72" rx="9" fill="${C.W}" stroke="${C.L}" stroke-width="2"/>${person(48,26,.8,C.W,'short')}<path d="M44 46h8" stroke="${C.R}" stroke-width="2.4"/><rect x="2" y="18" width="28" height="16" rx="8" fill="${C.B}"/><circle cx="10" cy="26" r="1.8" fill="#fff"/><circle cx="16" cy="26" r="1.8" fill="#fff"/><circle cx="22" cy="26" r="1.8" fill="#fff"/></svg>`;
 
-const EM = (k,w=34) => `<img src="img/${k}.png" width="${w}" height="${w}" alt="" style="display:block">`;
+const EM = (k,w=34) => `<img src="../img/${k}.png" width="${w}" height="${w}" alt="" style="display:block">`;
 const EMK = {all:'hospital',peds:'peds',ent:'ent',im:'im',resp:'resp',gi:'gi',derm:'derm',eye:'eye',ortho:'ortho',uro:'uro',neuro:'neuro',surg:'surg',fever:'fever',cough:'cough',head:'head'};
 const SYMK = {fever:'fever',cough:'cough',gi:'gi',derm:'rash',eye:'eye',ortho:'ortho',head:'head',uro:'uro'};
 const NX = {
@@ -1376,13 +1388,101 @@ function vResult(){
     <p class="foot">${T().footRes}</p>
   </div>${tabs4()}`;
 }
+
+// ===== Emergency: tell 119 where you are, in Korean =====
+// The app is not connected to 119: the call runs in the phone app. This builds a Korean sentence from GPS,
+// the nearest station and the nearest known building, then sends it by text, reads it aloud, or shows it full screen.
+const LOCX = {
+  ko:{t:'내 위치를 한국어로 알리기', find:'지금 위치 찾기', finding:'위치를 찾는 중이에요…', refresh:'위치 다시 찾기', denied:'위치 권한이 꺼져 있어요. 휴대폰 설정에서 이 사이트의 위치 권한을 켜 주세요.', sms:'119에 문자로 위치 보내기', say:'한국어로 읽어 주기', stop:'읽기 멈추기', big:'크게 보여 주기', mine:'이 문장을 119나 주변 사람에게 그대로 보여 주거나 들려주세요.', honest:'이 화면은 119와 연결된 게 아니에요. 통화는 전화 앱에서 이어지고, 통화 중에 이 화면으로 돌아와 위치를 읽어 줄 수 있어요(스피커폰을 켜 주세요).', acc:a=>`오차 약 ${a}m`, at:t=>`${t} 기준`, timer:'119에 전화한 지', steps:'지금 할 일', s1:'119에 전화했어요', s2:'위치를 알렸어요 (문자, 읽어 주기)', s3:'문을 열어 두고 환자 곁에 있어요', s4:'구급대원이 도착했어요', show:'구급대원이나 주변 사람에게 이 화면을 보여 주세요', close:'닫기', far:'서울 밖이라 가까운 역·건물은 빼고 좌표만 넣었어요.'},
+  en:{t:'Tell 119 where you are, in Korean', find:'Find my location', finding:'Finding your location…', refresh:'Find again', denied:'Location is off. Turn on location for this site in your phone settings.', sms:'Text my location to 119', say:'Read it aloud in Korean', stop:'Stop reading', big:'Show it large', mine:'Show or play this Korean sentence to 119 or to people around you.', honest:'This screen is not connected to 119. Your call stays in the phone app; come back here during the call to read your location aloud (turn on speaker).', acc:a=>`±${a} m`, at:t=>`as of ${t}`, timer:'Since you called 119', steps:'What to do now', s1:'I called 119', s2:'I gave my location (text or read aloud)', s3:'Door open, staying with the patient', s4:'The paramedics arrived', show:'Show this screen to the paramedics or people nearby', close:'Close', far:'You are outside Seoul, so only coordinates are included.'},
+  fr:{t:'Dire au 119 où vous êtes, en coréen', find:'Trouver ma position', finding:'Recherche de votre position…', refresh:'Chercher à nouveau', denied:'La localisation est désactivée. Activez-la pour ce site dans les réglages du téléphone.', sms:'Envoyer ma position au 119 par SMS', say:'Lire à voix haute en coréen', stop:'Arrêter la lecture', big:'Afficher en grand', mine:'Montrez ou faites écouter cette phrase en coréen au 119 ou aux personnes autour de vous.', honest:'Cet écran n’est pas relié au 119. L’appel continue dans l’application Téléphone ; revenez ici pendant l’appel pour lire votre position (activez le haut-parleur).', acc:a=>`±${a} m`, at:t=>`à ${t}`, timer:'Depuis votre appel au 119', steps:'À faire maintenant', s1:'J’ai appelé le 119', s2:'J’ai donné ma position (SMS ou lecture)', s3:'Porte ouverte, je reste près du patient', s4:'Les secours sont arrivés', show:'Montrez cet écran aux secours ou aux personnes autour', close:'Fermer', far:'Vous êtes hors de Séoul : seules les coordonnées sont incluses.'}
+};
+function erLocate(){
+  if(!navigator.geolocation){ S.geoErr='unsupported'; render(); return; }
+  S.locBusy=true; render();
+  navigator.geolocation.getCurrentPosition(pos=>{ S.me={lat:pos.coords.latitude,lng:pos.coords.longitude}; S.meAcc=Math.round(pos.coords.accuracy||0); S.meAt=Date.now(); S.meFar=!inSeoul(S.me); if(!S.meFar) S.here='me'; S.perm.loc=true; S.geoErr=null; S.locBusy=false; render(); },
+    ()=>{ S.geoErr='denied'; S.locBusy=false; render(); }, {enableHighAccuracy:true, timeout:12000, maximumAge:0});
+}
+function whereNow(){
+  if(!S.me) return null;
+  const me=S.me, r={lat:me.lat.toFixed(5), lng:me.lng.toFixed(5), acc:S.meAcc||0, far:!!S.meFar};
+  if(!S.meFar){
+    let st=null; Object.values(STN).forEach(x=>{ if(!x.lat) return; const m=metersBetween(x.lat,x.lng,me.lat,me.lng); if(!st||m<st.m) st={ko:x.ko,en:x.en,m}; });
+    if(st&&st.m<=2000) r.st={ko:st.ko,en:st.en,m:Math.round(st.m/10)*10};
+    let fac=null; H.concat(PH).forEach(x=>{ if(!x.lat||!x.addr) return; const m=metersBetween(x.lat,x.lng,me.lat,me.lng); if(m<=400&&(!fac||m<fac.m)) fac={ko:x.ko,addr:x.addr,m}; });
+    if(fac) r.fac={ko:fac.ko,addr:fac.addr,m:Math.max(10,Math.round(fac.m/10)*10)};
+  }
+  return r;
+}
+// the Korean sentence (always Korean) and its meaning in the user's language
+function locSentence(w, forText){
+  const k=['도와주세요. 저는 외국인이고 한국어를 잘 못해요. 응급 상황이에요. 구급차를 보내 주세요.'];
+  if(w.st) k.push(`지금 위치는 지하철 ${w.st.ko}역에서 약 ${w.st.m}미터 떨어진 곳이에요.`);
+  if(w.fac) k.push(`가장 가까운 건물은 ${w.fac.ko}이고 주소는 ${w.fac.addr}입니다. 여기서 약 ${w.fac.m}미터 거리예요.`);
+  k.push(`GPS 좌표는 위도 ${w.lat}, 경도 ${w.lng}입니다${w.acc?` (오차 약 ${w.acc}미터)`:''}.`);
+  if(forText) k.push(`지도: https://www.google.com/maps?q=${w.lat},${w.lng}`);
+  const en=[`Help. I am a foreigner and do not speak Korean well. This is an emergency, please send an ambulance.`];
+  if(w.st) en.push(`I am about ${w.st.m} m from ${w.st.en} subway station.`);
+  if(w.fac) en.push(`The nearest building is ${w.fac.ko}, ${w.fac.addr}, about ${w.fac.m} m away.`);
+  en.push(`GPS: ${w.lat}, ${w.lng}.`);
+  const fr=[`Au secours. Je suis étranger et je parle mal coréen. C’est une urgence, envoyez une ambulance.`];
+  if(w.st) fr.push(`Je suis à environ ${w.st.m} m de la station ${w.st.en}.`);
+  if(w.fac) fr.push(`Le bâtiment le plus proche est ${w.fac.ko}, ${w.fac.addr}, à environ ${w.fac.m} m.`);
+  fr.push(`GPS : ${w.lat}, ${w.lng}.`);
+  return {ko:k.join(' '), tr:S.lang==='fr'?fr.join(' '):S.lang==='en'?en.join(' '):''};
+}
+const isIOSdev = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const smsHref = body => `sms:119${isIOSdev?'&':'?'}body=${encodeURIComponent(body)}`;
+function sayKorean(text){
+  if(!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel(); S.speaking=true;
+  const parts=text.split(/(?<=[.?!])\s+/);
+  const v=speechSynthesis.getVoices().find(x=>(x.lang||'').replace('_','-').startsWith('ko'));
+  parts.forEach((t,i)=>{ const u=new SpeechSynthesisUtterance(t); u.lang='ko-KR'; if(v) u.voice=v; u.rate=0.9; if(i===parts.length-1) u.onend=u.onerror=()=>{ S.speaking=false; render(); }; speechSynthesis.speak(u); });
+}
+// keep the screen on while the emergency screen is open (re-acquired when you come back from the call)
+let wakeLock=null;
+async function keepAwake(on){ try{ if(on&&!wakeLock&&'wakeLock' in navigator){ wakeLock=await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release',()=>{ wakeLock=null; }); } else if(!on&&wakeLock){ await wakeLock.release(); wakeLock=null; } }catch(e){} }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&S.view==='emergency') keepAwake(true); });
+const mmss = ms => { const s=Math.max(0,Math.floor(ms/1000)); return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; };
+setInterval(()=>{ const el=document.getElementById('callTimer'); if(el&&S.callAt) el.textContent=mmss(Date.now()-S.callAt); },1000);
+function locCard(){
+  const X=LOCX[S.lang], w=whereNow();
+  if(!w) return `<div class="locbox"><h2 style="margin:0">${X.t}</h2>
+    <p class="tr">${S.geoErr==='denied'?X.denied:X.mine}</p>
+    <button class="big red" data-act="locnow">${S.locBusy?X.finding:X.find}</button></div>`;
+  const L2=locSentence(w,false), smsBody=locSentence(w,true).ko;
+  const t=new Date(S.meAt||Date.now()); const hm=`${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
+  return `<div class="locbox"><div><h2 style="margin:0">${X.t}</h2><span class="sub" style="font-size:12px">${X.at(hm)}${w.acc?' · '+X.acc(w.acc):''}</span></div>
+    <p class="kr" lang="ko">${esc(L2.ko)}</p>
+    ${L2.tr?`<p class="tr">${esc(L2.tr)}</p>`:''}
+    ${w.far?`<p class="tr">${X.far}</p>`:''}
+    <div class="locacts">
+      <a class="full" href="${smsHref(smsBody)}" data-act="sms119">${X.sms}</a>
+      <button data-act="${S.speaking?'saystop':'saykr'}">${S.speaking?X.stop:X.say}</button>
+      <button data-act="bigloc">${X.big}</button>
+    </div>
+    <button class="txtbtn" data-act="locnow" style="align-self:flex-start">${S.locBusy?X.finding:X.refresh}</button>
+    <p class="tr">${X.honest}</p></div>`;
+}
+function erSteps(){
+  const X=LOCX[S.lang], st=S.erSteps||{};
+  return `${S.callAt?`<div class="calltimer"><span>${X.timer}</span><b class="mono" id="callTimer" style="font-size:18px">${mmss(Date.now()-S.callAt)}</b></div>`:''}
+  <div class="ersteps"><h2 style="margin:0">${X.steps}</h2>${['s1','s2','s3','s4'].map((k,i)=>`<button data-erstep="${k}" aria-pressed="${!!st[k]}"><i>${st[k]?'✓':''}</i><span>${i+1}. ${X[k]}</span></button>`).join('')}</div>`;
+}
+function bigLocOverlay(){
+  const X=LOCX[S.lang], w=whereNow(); if(!w) return '';
+  return `<div class="bigloc" role="dialog" aria-modal="true" aria-label="${X.big}"><p class="sub" style="margin:0">${X.show}</p><p class="kr" lang="ko">${esc(locSentence(w,false).ko)}</p><button class="big ghost" data-act="bigclose">${X.close}</button></div>`;
+}
 function vEmergency(){
   const er=erNear(), E=ERT[S.lang];
   return `${head(S.flag?T().chatTitle:N().er,true)}
   <div class="body">
     ${S.flag?`<div class="alert"><b>${T().emTitle}</b><p style="font-size:14px">${esc(S.flagKind==='mind'?L(MIND).body:T().emBody(S.flag))}</p></div>`:`<div class="alert"><b>${N().er}</b><p style="font-size:14px">${esc(N().gbody.interp)}</p></div>`}
-    <a class="big red" href="tel:119">${T().call119}</a>
+    <a class="big red" href="tel:119" data-act="call119">${T().call119}</a>
     <p class="sub">${T().tip119}</p>
+    ${locCard()}
+    ${erSteps()}
     ${S.flag&&S.flagKind==='mind'?`<div class="card"><div class="row"><h2>${L(MIND).t109}</h2><span class="mono" style="font-size:18px;color:var(--accent)">109</span></div><p class="sub" style="margin-top:6px">${L(MIND).tip109}</p><a class="big ghost" href="tel:109" style="margin-top:10px">${L(MIND).call109}</a></div>`:''}
     <div class="card"><div class="row"><h2>${T().l1330}</h2><span class="mono" style="font-size:18px;color:var(--accent)">1330</span></div><p class="sub" style="margin-top:6px">${T().tip1330}</p></div>
     <h2>${T().nearER}</h2>
@@ -1396,7 +1496,7 @@ function vEmergency(){
     ${er.length>(S.erN||5)&&(S.erN||5)<15?`<button class="big ghost" data-act="ermore">${E.more}</button>`:''}
     ${er.length?`<div class="note">${I.shield}<span>${E.src}</span></div>`:''}
     <p class="sub">${T().emFoot}</p>
-  </div>${tabs4()}`;
+  </div>${tabs4()}${S.bigLoc?bigLocOverlay():''}`;
 }
 function vBook(){
   const h=H.find(x=>x.id===S.hosp);
@@ -1488,6 +1588,10 @@ function render(){
   const fk=focusKey(document.activeElement);
   const screen=S.onb?'onb:'+S.onb+':'+S.slide:S.view;
   ensureArea();
+  keepAwake(S.view==='emergency'&&!S.onb);
+  // entering the emergency screen with location allowed: refresh the position once (older than 2 minutes)
+  if(S.view==='emergency'&&!S.onb&&S.perm.loc&&!S.locBusy&&(!S.meAt||Date.now()-S.meAt>120000)&&!S.erAuto){ S.erAuto=true; setTimeout(erLocate,0); }
+  if(S.view!=='emergency'){ S.erAuto=false; S.bigLoc=false; }
   let h;
   if(S.onb) h=vOnb();
   else h=({home:vHome2,start:vHome,chat:vChat,result:vResult,emergency:vEmergency,book:vBook,done:vDone,nearby:vNearby2,ask:vAsk,pharm:vPharm,guide:vGuide,noti:vNoti,mine:vMine,more:vMore,place:vPlace,hos:vHos,fam:vFam})[S.view]();
@@ -1528,6 +1632,14 @@ app.addEventListener('click',e=>{
   else if(d.act==='noti'){ S.view='noti'; }
   else if(d.act==='pharm'){ S.f.night=false; S.view='pharm'; }
   else if(d.act==='er'){ S.flag=null; S.erN=5; S.view='emergency'; }
+  else if(d.act==='locnow'){ erLocate(); return; }
+  else if(d.act==='call119'){ S.callAt=Date.now(); S.erSteps=Object.assign({},S.erSteps,{s1:true}); }
+  else if(d.act==='sms119'){ S.erSteps=Object.assign({},S.erSteps,{s2:true}); }
+  else if(d.act==='saykr'){ const w=whereNow(); if(w){ sayKorean(locSentence(w,false).ko); S.erSteps=Object.assign({},S.erSteps,{s2:true}); } }
+  else if(d.act==='saystop'){ try{ speechSynthesis.cancel(); }catch(e){} S.speaking=false; }
+  else if(d.act==='bigloc'){ S.bigLoc=true; }
+  else if(d.act==='bigclose'){ S.bigLoc=false; }
+  else if(d.erstep){ S.erSteps=Object.assign({},S.erSteps); S.erSteps[d.erstep]=!S.erSteps[d.erstep]; }
   else if(d.act==='ermore'){ S.erN=(S.erN||5)+5; }
   else if(d.act==='banner'){ S.banner=(S.banner+1)%3; }
   else if(d.seg){ S.seg=+d.seg; }
