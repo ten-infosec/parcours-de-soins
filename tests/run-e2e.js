@@ -79,6 +79,44 @@ const SENT = {
     });
     await step('My visits', async () => { await page.click('[data-tab="mine"]'); await page.waitForSelector('[data-tab="mine"].on'); });
     await step('More', async () => { await page.click('[data-tab="more"]'); await page.waitForSelector('[data-tab="more"].on'); await shot('more'); });
+    await step('saved data survives reload', async () => {
+      // save a clinic and check in from its detail screen, then reload with district files blocked
+      await page.click('[data-tab="home"]');
+      await page.click('[data-near]');
+      await page.waitForSelector('[data-open]', { timeout: 15000 });
+      await page.click('[data-open]');
+      await page.waitForSelector('[data-fav]');
+      await page.click('[data-fav]');
+      const qb = await page.$('[data-quickbook]');
+      if (qb) { await qb.click(); await page.click('[data-act="confirm"]:not([disabled])'); }
+      const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('pds.v1') || 'null'));
+      if (!saved || saved.fav.length !== 1 || saved.history.length < 1) throw new Error('nothing saved: ' + JSON.stringify(saved && { fav: saved.fav, h: saved.history.length }));
+      if (qb && !saved.tk) throw new Error('check-in not saved');
+      await page.route(/data\/seoul\/\d+\.js/, r => r.abort());
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      if (await page.$('.splash')) await page.click('.splash');
+      await page.click(`[data-olang="${lang}"]`);
+      for (let i = 0; i < 6 && !(await page.$('[data-perm]')); i++) await page.click('[data-onb]');
+      await page.click('[data-perm="loc:off"]');
+      await page.click('[data-perm="noti:off"]');
+      await page.click('[data-tab="mine"]');
+      await page.waitForSelector('.hrow [data-fav]');
+      if (qb) await page.waitForSelector('.tk .no');
+      const cards = await page.$$eval('.body .card', e => e.length);
+      if (cards < 1) throw new Error('history not restored');
+      await shot('mine-restored');
+      await page.click('.hrow [data-open]');
+      await page.waitForSelector('[data-act="back"]');
+      await page.click('[data-act="back"]');
+      await page.unroute(/data\/seoul\/\d+\.js/);
+      await page.click('[data-tab="more"]');
+      await page.click('[data-act="clearask"]');
+      await shot('more-clear');
+      await page.click('[data-act="clearyes"]');
+      const after = await page.evaluate(() => localStorage.getItem('pds.v1'));
+      const st = after && JSON.parse(after);
+      if (st && (st.fav.length || st.history.length || st.tk)) throw new Error('clear did not remove data');
+    });
     await page.waitForTimeout(500);
     await ctx.close();
   }

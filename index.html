@@ -231,7 +231,7 @@ const TX = {
     doneTitle:'예약 완료', done:'예약 완료', sms:'예약 알림을 문자로 보냈어요 (데모).', showRec:'접수처에 보여 주세요', showSub:'직원에게 이 화면을 보여 주면 돼요', chartT:'병원에 보낸 사전 문진표', chartTag:'의료진 화면 (한국어)', arrive:'병원에 가는 길', home:'처음으로',
     stepSub:(l,s,e)=>`${l} ${s}역 ${e}번 출구로 나가세요`, stepWalk:m=>`걸어서 ${m}분`, stepFloor:f=>`엘리베이터로 ${f} 이동`, stepRoom:r=>`${r} 앞에서 이름이 불리면 들어가기`, stepPay:'진료가 끝나면 1층에서 수납',
     nearTitle:'가까운 병원', askTitle:'물어보기', askBody:'한국 병원 이용법이나 증상에 대해 물어보세요. 예: "대학병원에 바로 가도 되나요?"', askNote:'이 기능은 다음 단계에서 의학 자료 검색(RAG)을 붙여 만들 예정이에요.',
-    histTitle:'상담 기록', histNote:'상담 기록은 이 기기에만 저장해요. 데모라서 새로고침하면 지워져요.', histNone:'아직 상담 기록이 없어요.', profTitle:'프로필', aboutT:'Parcours de soins', aboutP:'파르쿠르 드 수앵. 프랑스 의료 제도에서 쓰는 말로 "진료 경로"라는 뜻이에요.', aboutP2:'한국에 사는 외국인이 증상을 말하면, 동네 의원과 종합병원, 대학병원 중 어디로 가야 하는지와 내 언어로 진료하는 가까운 병원을 지하철역, 평점과 함께 알려 주는 데모예요. 지금은 규칙 기반이고 병원은 합성 데이터예요.', maker:'만든 사람', langT:'언어'},
+    histTitle:'상담 기록', histNote:'상담 기록은 이 기기(브라우저)에만 저장되고, 서버로 보내지 않아요.', histNone:'아직 상담 기록이 없어요.', profTitle:'프로필', aboutT:'Parcours de soins', aboutP:'파르쿠르 드 수앵. 프랑스 의료 제도에서 쓰는 말로 "진료 경로"라는 뜻이에요.', aboutP2:'한국에 사는 외국인이 증상을 말하면, 동네 의원과 종합병원, 대학병원 중 어디로 가야 하는지와 내 언어로 진료하는 가까운 병원을 지하철역, 평점과 함께 알려 주는 데모예요. 지금은 규칙 기반이고 병원은 합성 데이터예요.', maker:'만든 사람', langT:'언어'},
   en:{langName:'English', consult:'Consult', history:'History', profile:'Profile', hello:'Hello,<br>what <em>brings you in</em> today?', typeHere:'Describe how you feel', ph:'e.g. My lower belly has hurt since yesterday', start:'Start consultation →', maybe:'Do you have any of these?', nearby:'Find a hospital<br>nearby', nearbySub:'With subway & ratings', ask:'Ask a<br>question', askSub:'Symptoms & how hospitals work', footHome:'Demo only. Hospitals, ratings and wait times are not real, and suggestions are not a diagnosis.',
     chatTitle:'Health consultation', qn:(a,b)=>`Question ${a} / ${b}`, thanks:'Thanks for telling me. Just a few questions.', typeAns:'Or type your answer', finishHere:'Stop here and see results', deidBtn:n=>`Removed ${n} kind(s) of personal info before sending`, sent:'Sent', removed:'Removed',
     resTitle:'Recommendations', ruleNote:n=>`Based on your sentence and ${n} answers. This demo uses rules, not a trained model.`, where:'Where should you go?', depts:'Suggested departments', myLang:'Speaks my language', sortRec:'Best match', sortRate:'Top rated', sortDist:'Nearest', best:'Best match', closed:'Closed now', call:'Call', route:'Directions', book:'Book', noneLang:'No match for this filter. Try turning off the language filter.', footRes:'Hospitals and ratings are synthetic. If symptoms suddenly get worse, call 119 first.', callOff:'Calling is off in this demo',
@@ -241,7 +241,7 @@ const TX = {
     doneTitle:'Booked', done:'Booked', sms:'We sent a booking text message (demo).', showRec:'Show this at reception', showSub:'Just show this screen to the staff', chartT:'Pre-visit form sent to the clinic', chartTag:'For the doctor (Korean)', arrive:'Getting there', home:'Back to home',
     stepSub:(l,s,e)=>`Take ${l} to ${s} Station, exit ${e}`, stepWalk:m=>`Walk ${m} min`, stepFloor:f=>`Take the elevator to ${f}`, stepRoom:r=>`Wait outside ${r} until your name is called`, stepPay:'Pay at the 1st-floor counter after the visit',
     nearTitle:'Hospitals nearby', askTitle:'Ask', askBody:'Ask about symptoms or how Korean hospitals work. e.g. “Can I go straight to a university hospital?”', askNote:'Next step: answers grounded in medical sources (RAG).',
-    histTitle:'History', histNote:'History stays on this device only. In this demo it clears when you reload.', histNone:'No consultations yet.', profTitle:'Profile', aboutT:'Parcours de soins', aboutP:'French for “care pathway”, the term France uses for a patient’s route through the health system.', aboutP2:'A demo for foreigners living in Korea: describe a symptom and it tells you whether to go to a local clinic, a hospital or a university hospital, then finds nearby places that speak your language, with subway stops and ratings. Rule-based, with synthetic hospital data.', maker:'Made by', langT:'Language'},
+    histTitle:'History', histNote:'History is saved only in this browser on this device and is never sent to a server.', histNone:'No consultations yet.', profTitle:'Profile', aboutT:'Parcours de soins', aboutP:'French for “care pathway”, the term France uses for a patient’s route through the health system.', aboutP2:'A demo for foreigners living in Korea: describe a symptom and it tells you whether to go to a local clinic, a hospital or a university hospital, then finds nearby places that speak your language, with subway stops and ratings. Rule-based, with synthetic hospital data.', maker:'Made by', langT:'Language'},
   fr:{langName:'Français', consult:'Consulter', history:'Historique', profile:'Profil', hello:'Bonjour,<br>qu’est-ce qui <em>ne va pas</em> ?', typeHere:'Décrivez ce que vous ressentez', ph:'ex. J’ai mal au bas du ventre depuis hier', start:'Commencer →', maybe:'Avez-vous l’un de ces symptômes ?', nearby:'Trouver un<br>médecin proche', nearbySub:'Métro et avis', ask:'Poser une<br>question', askSub:'Symptômes et système de santé', footHome:'Démo uniquement. Les établissements, avis et temps d’attente sont fictifs ; ce n’est pas un diagnostic.',
     chatTitle:'Consultation', qn:(a,b)=>`Question ${a} / ${b}`, thanks:'Merci. Encore quelques questions.', typeAns:'Ou écrivez votre réponse', finishHere:'Arrêter ici et voir le résultat', deidBtn:n=>`${n} type(s) de données personnelles retirés avant l’envoi`, sent:'Envoyé', removed:'Retiré',
     resTitle:'Résultats', ruleNote:n=>`Calculé à partir de votre phrase et de ${n} réponses. Cette démo utilise des règles, pas un modèle entraîné.`, where:'Où aller ?', depts:'Spécialités suggérées', myLang:'Parle ma langue', sortRec:'Pertinence', sortRate:'Mieux notés', sortDist:'Plus proches', best:'Le plus adapté', closed:'Fermé', call:'Appeler', route:'Itinéraire', book:'Réserver', noneLang:'Aucun résultat. Désactivez le filtre de langue.', footRes:'Établissements et avis fictifs. Si les symptômes s’aggravent, appelez d’abord le 119.', callOff:'Appels désactivés dans la démo',
@@ -251,7 +251,7 @@ const TX = {
     doneTitle:'Réservé', done:'Réservé', sms:'Un SMS de confirmation a été envoyé (démo).', showRec:'Montrez ceci à l’accueil', showSub:'Montrez simplement cet écran au personnel', chartT:'Questionnaire envoyé au cabinet', chartTag:'Pour le médecin (coréen)', arrive:'Comment y aller', home:'Retour à l’accueil',
     stepSub:(l,s,e)=>`Prenez la ${l} jusqu’à ${s}, sortie ${e}`, stepWalk:m=>`${m} min à pied`, stepFloor:f=>`Ascenseur jusqu’au ${f}`, stepRoom:r=>`Attendez devant ${r} jusqu’à l’appel de votre nom`, stepPay:'Payez au comptoir du rez-de-chaussée après la consultation',
     nearTitle:'Médecins proches', askTitle:'Questions', askBody:'Posez vos questions sur un symptôme ou sur le système de santé coréen. ex. « Puis-je aller directement dans un CHU ? »', askNote:'Prochaine étape : réponses appuyées sur des sources médicales (RAG).',
-    histTitle:'Historique', histNote:'L’historique reste sur cet appareil. Dans la démo, il s’efface au rechargement.', histNone:'Aucune consultation pour l’instant.', profTitle:'Profil', aboutT:'Parcours de soins', aboutP:'Le parcours de soins : le chemin d’un patient dans le système de santé.', aboutP2:'Une démo pour les étrangers vivant en Corée : décrivez un symptôme, elle indique s’il faut aller chez un médecin de quartier, à l’hôpital ou dans un CHU, puis trouve des établissements proches qui parlent votre langue, avec métro et avis. Basée sur des règles, données fictives.', maker:'Créé par', langT:'Langue'}
+    histTitle:'Historique', histNote:'L’historique est enregistré uniquement dans ce navigateur, sur cet appareil, et n’est jamais envoyé à un serveur.', histNone:'Aucune consultation pour l’instant.', profTitle:'Profil', aboutT:'Parcours de soins', aboutP:'Le parcours de soins : le chemin d’un patient dans le système de santé.', aboutP2:'Une démo pour les étrangers vivant en Corée : décrivez un symptôme, elle indique s’il faut aller chez un médecin de quartier, à l’hôpital ou dans un CHU, puis trouve des établissements proches qui parlent votre langue, avec métro et avis. Basée sur des règles, données fictives.', maker:'Créé par', langT:'Langue'}
 };
 const LV = {
   1:{ko:['동네 의원','1차'],en:['Local clinic','Primary'],fr:['Cabinet','Soins primaires']},
@@ -522,6 +522,35 @@ const Q = [
 // ===== State =====
 const nav = (navigator.language||'en').toLowerCase();
 const S = {lang: nav.startsWith('ko')?'ko':nav.startsWith('fr')?'fr':'en', onb:'splash', slide:0, here:'sinchon', perm:{loc:false,noti:false}, notis:[], fav:[], tk:null, qs:'', seg:1, banner:0, guide:null, showN:8, showN2:20, view:'home', draft:'', text:'', msgs:[], q:0, ans:{}, chatInput:'', top3:[], dept:null, level:1, recLevel:1, lvWhy:'mild', langOnly:true, sort:'rec', f:{open:false,night:false,weekend:false,er:false}, mode:'now', ticket:null, hosp:null, routeFor:null, showDeid:{}, day:'today', time:null, history:[], flag:null};
+// ===== Saved on this device: consultation history, saved clinics, check-in (localStorage) =====
+// Each saved clinic / check-in keeps a small copy of the HIRA record, so it still shows after a reload
+// even when its district file is not loaded (e.g. the base point is now elsewhere in Seoul).
+const STORE_KEY='pds.v1';
+let storeLast='', storeOk=true;
+const savedH={};
+function toO(h){ return {id:h.id, n:h.ko, t:h.t, lv:h.lv, d:h.depts, st:h.st, exit:h.exit, walk:h.walk, lat:h.lat, lng:h.lng, addr:h.addr, tel:h.tel, doc:h.doc, h:h.hrsKnown?h.hrs:null, lunch:h.lunch, er:h.er, fl:(h.floor&&h.floor.ko||'1층').replace(/층$/,'')}; }
+function saveState(){
+  if(!storeOk) return;
+  const keep=new Set(S.fav.concat(S.tk?[S.tk.hosp]:[])), hs={};
+  keep.forEach(id=>{ const h=H.find(x=>x.id===id); if(h&&h.real) hs[id]=toO(h); else if(savedH[id]) hs[id]=savedH[id]; });
+  const data={v:1, history:S.history.slice(0,50).map(x=>({when:x.when.toISOString(), text:x.text, dept:x.dept, lv:x.lv})), fav:S.fav, tk:S.tk, hs};
+  const str=JSON.stringify(data); if(str===storeLast) return;
+  try{ localStorage.setItem(STORE_KEY,str); storeLast=str; }catch(err){ storeOk=false; }
+}
+function loadState(){
+  let data=null;
+  try{ const raw=localStorage.getItem(STORE_KEY); if(raw){ data=JSON.parse(raw); storeLast=raw; } }catch(err){ data=null; }
+  if(!data||data.v!==1) return;
+  const okId=id=>typeof id==='string'&&id.length<80;
+  if(data.hs&&typeof data.hs==='object') Object.values(data.hs).forEach(o=>{ if(o&&okId(o.id)&&Array.isArray(o.d)&&typeof o.lat==='number'&&typeof o.lng==='number'&&typeof o.n==='string') savedH[o.id]=o; });
+  const known=id=>H.some(x=>x.id===id)||!!savedH[id];
+  if(Array.isArray(data.history)) S.history=data.history.filter(x=>x&&DEPT[x.dept]&&LV[x.lv]&&typeof x.text==='string'&&!isNaN(new Date(x.when))).slice(0,50).map(x=>({when:new Date(x.when), text:x.text, dept:x.dept, lv:x.lv}));
+  if(Array.isArray(data.fav)) S.fav=[...new Set(data.fav.filter(id=>okId(id)&&known(id)))];
+  const tk=data.tk; if(tk&&okId(tk.hosp)&&known(tk.hosp)&&DEPT[tk.dept]&&typeof tk.no==='string'&&Number.isFinite(tk.ahead)&&Number.isFinite(tk.start)&&tk.start>0){ S.tk={hosp:tk.hosp, dept:tk.dept, no:tk.no.slice(0,12), ahead:Math.max(0,Math.min(tk.ahead,tk.start)), start:tk.start}; S.ticket=S.tk.no; }
+  S.fav.concat(S.tk?[S.tk.hosp]:[]).forEach(needSaved);
+}
+function needSaved(id){ if(H.some(x=>x.id===id)||!savedH[id]) return; injectedH.add(id); H.push(toH(savedH[id])); }
+function clearSaved(){ S.history=[]; S.fav=[]; S.tk=null; S.ticket=null; Object.keys(savedH).forEach(k=>delete savedH[k]); storeLast=''; try{ localStorage.removeItem(STORE_KEY); }catch(err){} }
 const T = () => TX[S.lang];
 const L = o => o[S.lang] || o.en;
 const nm = h => S.lang==='ko' ? h.ko : h.en;
@@ -811,6 +840,7 @@ const NX = {
   guideT:'외국인을 위한 안내', guides:[['ins','건강보험 가입하기','외국인등록 후 6개월'],['ref','진료의뢰서가 뭔가요?','대학병원 가기 전에'],['interp','통역이 필요할 때','119, 1330'],['rx','처방전과 약국','병원 밖 약국에서']],
   nearT:'내 주변 병원', moreBtn:'더보기', walkMin:m=>`도보 ${m}분`, sortNote:'가까운 순',
   mineT:'내 진료', tkNow:'진행 중인 접수', tkNone:'진행 중인 접수가 없어요.', tkGo:'병원 찾으러 가기', ahead:n=>`앞에 ${n}명`, soon:'곧 차례예요. 지금 출발하세요.', called:'차례가 됐어요. 진료실 앞에서 기다려 주세요.', refresh:'순서 새로고침', cancel:'접수 취소', past:'지난 상담', favT:'찜한 병원', favNone:'하트를 누른 병원이 여기에 모여요.',
+  saveT:'이 기기에 저장된 정보', saveP:'상담 기록, 찜한 병원, 진행 중인 접수는 이 브라우저에만 저장돼요. 새로고침해도 남고, 서버로 보내지 않아요. 상담 기록에는 이름·전화번호 같은 개인정보를 가린 문장만 남겨요.', saveOff:'이 브라우저에서는 저장할 수 없어서, 새로고침하면 지워져요.', clearBtn:'저장된 정보 모두 지우기', clearAsk:'상담 기록, 찜한 병원, 접수를 모두 지울까요? 되돌릴 수 없어요.', clearYes:'모두 지우기', clearNo:'그대로 두기', clearDone:'저장된 정보를 지웠어요.', savedCnt:(a,b)=>`상담 기록 ${a}개 · 찜한 병원 ${b}곳`,
   moreT:'더보기', setLang:'언어', setPerm:'권한', setLoc:'위치', setNoti:'알림', replay:'소개 다시 보기', notiTitle:'알림', notiNone:'새 알림이 없어요.', nTicket:(h,n)=>`${h} 접수 완료. 앞에 ${n}명이에요.`, nSoon:h=>`${h}: 곧 차례예요. 지금 출발하세요.`, nCall:h=>`${h}: 차례가 됐어요.`,
   searchRes:q=>`"${q}" 검색 결과`, noMatch:'맞는 병원이 없어요. 다른 말로 찾아보세요.', pharmT:'약국 찾기', lateOnly:'밤늦게까지', guideTitle:'안내',
   gbody:{ins:'한국에 6개월 넘게 머문 외국인(외국인등록 필수)은 국민건강보험에 가입해야 해요. 유학생과 결혼이민자는 입국하면 바로 가입되는 경우도 있어요. 가입하면 동네 의원 진료비가 보통 몇천 원 정도예요. 자세한 내용은 국민건강보험공단 1577-1000 (외국어 상담 가능)에 물어보세요.', ref:'진료의뢰서는 동네 의원이나 병원 의사가 "큰 병원에서 더 봐야 한다"고 써 주는 문서예요. 대학병원(상급종합병원)은 이 문서가 있어야 건강보험이 적용돼요. 응급, 분만, 치과, 가정의학과, 재활의학과는 없어도 돼요.', interp:'응급 상황이면 119에 전화해서 "English please"처럼 쓰는 언어를 말하세요. 통역을 연결해 줘요. 응급이 아니면 1330 관광통역안내에 전화하면 병원 직원과 3자 통화로 통역해 줘요. 1330은 24시간, 8개 언어를 지원해요. 프랑스어는 없어요.', rx:'한국에서는 병원에서 처방전을 받고, 병원 밖 약국에서 약을 받아요. 처방전은 발행일 포함 3일 안에 가져가야 해요. 약사에게 영어로 복용법을 물어봐도 되고, 앱의 약사용 한국어 카드를 보여 줘도 돼요.'}
@@ -831,6 +861,7 @@ const NX = {
   guideT:'Guides for foreigners', guides:[['ins','Join health insurance','After 6 months with an ARC'],['ref','What is a referral letter?','Before a university hospital'],['interp','Need an interpreter?','119 and 1330'],['rx','Prescriptions & pharmacies','Medicine is sold outside the clinic']],
   nearT:'Clinics near you', moreBtn:'See all', walkMin:m=>`${m} min walk`, sortNote:'Closest first',
   mineT:'My visits', tkNow:'Current check-in', tkNone:'No active check-in.', tkGo:'Find a clinic', ahead:n=>`${n} ahead of you`, soon:'Almost your turn. Head over now.', called:'It’s your turn. Please wait outside the room.', refresh:'Refresh', cancel:'Cancel check-in', past:'Past consultations', favT:'Saved clinics', favNone:'Clinics you tap the heart on show up here.',
+  saveT:'Saved on this device', saveP:'Your consultation history, saved clinics and current check-in are stored only in this browser. They stay after a reload and are never sent to a server. History keeps only the sentence with names, phone numbers and similar details hidden.', saveOff:'This browser does not allow saving, so this will clear when you reload.', clearBtn:'Delete all saved data', clearAsk:'Delete your history, saved clinics and check-in? This cannot be undone.', clearYes:'Delete all', clearNo:'Keep', clearDone:'Saved data deleted.', savedCnt:(a,b)=>`${a} consultation${a===1?'':'s'} · ${b} saved clinic${b===1?'':'s'}`,
   moreT:'More', setLang:'Language', setPerm:'Permissions', setLoc:'Location', setNoti:'Notifications', replay:'Show intro again', notiTitle:'Notifications', notiNone:'No new notifications.', nTicket:(h,n)=>`Checked in at ${h}. ${n} ahead of you.`, nSoon:h=>`${h}: almost your turn. Head over now.`, nCall:h=>`${h}: it’s your turn.`,
   searchRes:q=>`Results for “${q}”`, noMatch:'No matching clinic. Try another word.', pharmT:'Pharmacies', lateOnly:'Open late', guideTitle:'Guide',
   gbody:{ins:'Foreigners staying in Korea for more than 6 months (with an Alien Registration Card) must join National Health Insurance. Students and marriage migrants may be enrolled on arrival. Once insured, a clinic visit usually costs a few thousand won. Ask NHIS at 1577-1000 (foreign-language help available).', ref:'A referral letter (진료의뢰서) is written by a clinic or hospital doctor when you need a bigger hospital. University (tertiary) hospitals only apply insurance if you bring one. Not needed for emergencies, childbirth, dentistry, family medicine or rehabilitation.', interp:'In an emergency call 119 and say your language, e.g. “English please”; they connect an interpreter. Otherwise call 1330 (Korea Travel Hotline) for a three-way call with clinic staff. 1330 runs 24/7 in 8 languages, not including French.', rx:'In Korea the clinic gives you a prescription and you get medicine at a pharmacy outside. Bring it within 3 days of issue. You can ask the pharmacist in English or show the Korean card in this app.'}
@@ -851,6 +882,7 @@ const NX = {
   guideT:'Guides pour étrangers', guides:[['ins','S’affilier à l’assurance','Après 6 mois de résidence'],['ref','Lettre d’orientation ?','Avant un CHU'],['interp','Besoin d’un interprète ?','119 et 1330'],['rx','Ordonnance et pharmacie','Médicaments hors du cabinet']],
   nearT:'Près de chez vous', moreBtn:'Tout voir', walkMin:m=>`${m} min à pied`, sortNote:'Plus proches',
   mineT:'Mes visites', tkNow:'Inscription en cours', tkNone:'Aucune inscription en cours.', tkGo:'Trouver un médecin', ahead:n=>`${n} avant vous`, soon:'Bientôt votre tour. Partez maintenant.', called:'C’est votre tour. Attendez devant la salle.', refresh:'Actualiser', cancel:'Annuler', past:'Consultations passées', favT:'Favoris', favNone:'Les cabinets marqués d’un cœur apparaissent ici.',
+  saveT:'Enregistré sur cet appareil', saveP:'Votre historique, vos favoris et votre inscription en cours sont enregistrés uniquement dans ce navigateur. Ils restent après un rechargement et ne sont jamais envoyés à un serveur. L’historique ne garde que la phrase, avec les noms, numéros de téléphone et détails similaires masqués.', saveOff:'Ce navigateur ne permet pas l’enregistrement : tout s’effacera au rechargement.', clearBtn:'Effacer toutes les données', clearAsk:'Effacer l’historique, les favoris et l’inscription\u00a0? Action irréversible.', clearYes:'Tout effacer', clearNo:'Conserver', clearDone:'Données effacées.', savedCnt:(a,b)=>`${a} consultation${a>1?'s':''} · ${b} favori${b>1?'s':''}`,
   moreT:'Plus', setLang:'Langue', setPerm:'Autorisations', setLoc:'Position', setNoti:'Notifications', replay:'Revoir l’introduction', notiTitle:'Notifications', notiNone:'Aucune notification.', nTicket:(h,n)=>`Inscrit(e) chez ${h}. ${n} avant vous.`, nSoon:h=>`${h} : bientôt votre tour.`, nCall:h=>`${h} : c’est votre tour.`,
   searchRes:q=>`Résultats pour « ${q} »`, noMatch:'Aucun résultat. Essayez un autre mot.', pharmT:'Pharmacies', lateOnly:'Ouvert tard', guideTitle:'Guide',
   gbody:{ins:'Les étrangers résidant plus de 6 mois en Corée (avec carte de résident) doivent s’affilier à l’assurance maladie nationale. Étudiants et conjoints peuvent être affiliés dès l’arrivée. Une consultation coûte alors quelques milliers de wons. Renseignements : NHIS 1577-1000 (langues étrangères).', ref:'La lettre d’orientation (진료의뢰서) est rédigée par un médecin de cabinet ou d’hôpital quand il faut un établissement plus grand. Les CHU n’appliquent l’assurance que sur présentation de cette lettre. Pas nécessaire pour les urgences, l’accouchement, le dentaire, la médecine familiale ou la rééducation.', interp:'En urgence, appelez le 119 et dites votre langue ; un interprète est mis en ligne. Sinon, le 1330 fait l’interprétation à trois avec l’accueil du cabinet, 24 h/24 en 8 langues, mais pas en français.', rx:'En Corée, le cabinet donne une ordonnance et les médicaments s’achètent dans une pharmacie à l’extérieur. Apportez-la dans les 3 jours. Demandez en anglais ou montrez la carte en coréen de l’app.'}
@@ -1051,8 +1083,9 @@ function vMine(){
       <div style="display:flex;gap:8px"><button data-act="tkref">${N().refresh}</button><button data-act="tkcancel">${N().cancel}</button></div></div>`
       :`<div class="card"><p class="sub">${N().tkNone}</p><button class="big ghost" style="margin-top:10px" data-near="all">${N().tkGo}</button></div>`}
     <h2>${N().favT}</h2>
-    ${S.fav.length?`<div>${S.fav.map(id=>hRow(H.find(x=>x.id===id))).join('')}</div>`:`<p class="sub">${N().favNone}</p>`}
+    ${S.fav.some(id=>H.find(x=>x.id===id))?`<div>${S.fav.map(id=>H.find(x=>x.id===id)).filter(Boolean).map(hRow).join('')}</div>`:`<p class="sub">${N().favNone}</p>`}
     <h2>${N().past}</h2>
+    <p class="sub" style="font-size:12.5px">${storeOk?T().histNote:N().saveOff}</p>
     ${S.history.length?S.history.map(x=>`<div class="card"><div class="row"><b style="font-size:14px">${esc(L(DEPT[x.dept]))} · ${esc(L(LV[x.lv])[0])}</b><span class="sub">${x.when.toLocaleString(S.lang==='ko'?'ko-KR':S.lang,{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span></div><p class="sub" style="margin-top:6px">${esc(x.text)}</p></div>`).join(''):`<p class="sub">${T().histNone}</p>`}
   </div>${tabs4()}`;
 }
@@ -1062,6 +1095,11 @@ function vMore(){
       <div class="set"><span>${N().setLoc}</span><button class="sw ${S.perm.loc?'on':''}" data-sw="loc" aria-label="${N().setLoc}" aria-pressed="${S.perm.loc}"></button></div>
       <div class="set"><span>${N().setNoti}</span><button class="sw ${S.perm.noti?'on':''}" data-sw="noti" aria-label="${N().setNoti}" aria-pressed="${S.perm.noti}"></button></div>
       <button class="rowlink" data-act="replay"><b style="font-weight:400;font-size:14.5px">${N().replay}</b><span></span>›</button></div>
+    <div class="card" id="saved"><h2>${N().saveT}</h2><p class="sub" style="margin-top:6px">${storeOk?N().saveP:N().saveOff}</p>
+      <p class="sub" style="margin-top:6px;font-size:12.5px;color:var(--ink)">${N().savedCnt(S.history.length,S.fav.length)}</p>
+      ${S.clearMsg?`<p class="sub" role="status" style="margin-top:8px;color:var(--ink)">${N().clearDone}</p>`:''}
+      ${S.clearAsk?`<p role="alert" style="margin-top:10px;font-size:14px">${N().clearAsk}</p><div style="display:flex;gap:8px;margin-top:8px"><button class="big ghost" data-act="clearno" style="flex:1">${N().clearNo}</button><button class="big" data-act="clearyes" style="flex:1">${N().clearYes}</button></div>`
+        :`<button class="big ghost" data-act="clearask" style="width:100%;margin-top:10px" ${S.history.length||S.fav.length||S.tk?'':'disabled'}>${N().clearBtn}</button>`}</div>
     <div class="card"><h2>${T().aboutT}</h2><p class="sub" style="margin-top:6px">${esc(T().aboutP)}</p><p class="sub" style="margin-top:6px">${esc(T().aboutP2)}</p></div>
     <div class="card"><h2>${T().maker}</h2><p class="sub" style="margin-top:6px">엄태은 · github.com/ten-infosec</p><p class="sub" style="margin-top:6px;font-size:11.5px">Icons: Microsoft Fluent Emoji (MIT License)</p><p class="sub" style="margin-top:6px;font-size:11.5px">${esc(RX().src)}</p></div>
   </div>${tabs4()}`;
@@ -1266,6 +1304,7 @@ function render(){
   while(liveMaps.length){ const m=liveMaps.pop(); try{ m.destroy(); }catch(err){} }
   app.innerHTML=h;
   drawNaverMap(); drawNaverMini();
+  saveState();
   const cb=document.getElementById('chatbody'); if(cb) cb.scrollTop=cb.scrollHeight;
   const dt=document.getElementById('detail'); if(dt&&S.scrollDetail){ dt.scrollIntoView({block:'nearest'}); S.scrollDetail=false; }
 }
@@ -1285,7 +1324,7 @@ app.addEventListener('click',e=>{
   else if(d.olang){ S.lang=d.olang; }
   else if(d.onb){ if(d.onb==='slide') S.slide++; else { if(d.onb==='intro') S.slide=0; S.onb=d.onb; } }
   else if(d.perm){ const [k,v]=d.perm.split(':'); S.perm[k]=v==='on'; if(k==='loc'&&v==='on') locate(render); S.onb = k==='loc' ? 'noti' : null; if(!S.onb) S.view='home'; }
-  else if(d.tab){ S.view={home:'home',consult:'start',mine:'mine',more:'more'}[d.tab]; S.qs=''; }
+  else if(d.tab){ S.clearAsk=false; S.clearMsg=false; S.view={home:'home',consult:'start',mine:'mine',more:'more'}[d.tab]; S.qs=''; }
   else if(d.act==='retryarea'){ failedGu.clear(); }
   else if(d.act==='loc'){ S.placeBack=S.view; S.view='place'; S.pq=''; }
   else if(d.place){ if(d.place==='me'){ if(S.me&&!S.meFar) S.here='me'; else { S.perm.loc=true; locate(render); } } else S.here=d.place; S.hosp=null; S.view=S.placeBack||'home'; }
@@ -1303,6 +1342,9 @@ app.addEventListener('click',e=>{
   else if(d.quickbook){ const [hid,dp]=d.quickbook.split(':'); S.hosp=hid; S.dept=dp; S.mode='now'; S.time=null; S.day='today'; S.fromNear=S.view==='hos'?'hos':'nearby'; S.view='book'; }
   else if(d.act==='tkref'){ tickQueue(); }
   else if(d.act==='tkcancel'){ S.tk=null; S.ticket=null; }
+  else if(d.act==='clearask'){ S.clearAsk=true; S.clearMsg=false; }
+  else if(d.act==='clearno'){ S.clearAsk=false; }
+  else if(d.act==='clearyes'){ clearSaved(); S.clearAsk=false; S.clearMsg=true; }
   else if(d.sw){ S.perm[d.sw]=!S.perm[d.sw]; if(d.sw==='loc'){ if(S.perm.loc) locate(render); else { S.me=null; S.here='sinchon'; } } }
   else if(d.act==='replay'){ S.onb='intro'; S.slide=0; }
   else if(d.act==='start'){ if(!S.draft.trim()) return; startConsult(S.draft.trim()); S.draft=''; }
@@ -1334,6 +1376,7 @@ app.addEventListener('click',e=>{
   else return;
   render();
 });
+loadState();
 render();
 setTimeout(()=>{ if(S.onb==='splash'){ S.onb='lang'; render(); } }, 2200);
 setInterval(()=>{ if(S.tk&&S.tk.ahead>0&&!S.onb){ tickQueue(); if(S.view==='mine'||S.view==='home') render(); } }, 20000);
