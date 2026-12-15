@@ -157,6 +157,13 @@ ol.route .n{width:22px;height:22px;border-radius:50%;background:var(--accent);co
 .hrow .thumb{width:60px;height:60px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#B9B9B3;flex:none}
 .hrow .info{flex:1;display:flex;flex-direction:column;gap:3px;background:none;border:none;text-align:left;cursor:pointer;padding:0;min-width:0}
 .hrow .info b{font-size:14.5px}
+.skel .hrow .info{cursor:default}
+.sk{display:block;border-radius:8px;background:linear-gradient(90deg,#ECECE7 25%,#F6F6F2 50%,#ECECE7 75%);background-size:200% 100%;animation:skm 1.3s ease-in-out infinite}
+.skel .thumb.sk{border-radius:12px}
+@keyframes skm{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.empty b{font-size:15px}.empty p{font-size:13px;line-height:1.6}
 .heart{background:none;border:none;cursor:pointer;color:#B9B9B3;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center}
 .heart.on{color:var(--red)}
 .sechead{display:flex;justify-content:space-between;align-items:center}
@@ -409,7 +416,7 @@ Object.assign(LINE,{'1':{c:'#0052A4',ko:'1호선',en:'Line 1',fr:'ligne 1'},'3':
   'K':{c:'#0C8E72',ko:'경춘선',en:'Gyeongchun',fr:'Gyeongchun'},'SH':{c:'#81A914',ko:'서해선',en:'Seohae',fr:'Seohae'},'X':{c:'#9A6292',ko:'GTX-A',en:'GTX-A',fr:'GTX-A'},'GG':{c:'#A17800',ko:'김포골드',en:'Gimpo Goldline',fr:'Gimpo Goldline'},
   'I1':{c:'#7CA8D5',ko:'인천1호선',en:'Incheon 1',fr:'Incheon 1'},'I2':{c:'#ED8B00',ko:'인천2호선',en:'Incheon 2',fr:'Incheon 2'},'KG':{c:'#0054A6',ko:'경강선',en:'Gyeonggang',fr:'Gyeonggang'},'UJ':{c:'#FDA600',ko:'의정부경전철',en:'U Line',fr:'U Line'},'EV':{c:'#509F22',ko:'에버라인',en:'Everline',fr:'Everline'}});
 const inSeoul = p => p && p.lat>37.41 && p.lat<37.72 && p.lng>126.76 && p.lng<127.19;
-const loadedGu=new Set(), loadingGu=new Set();
+const loadedGu=new Set(), loadingGu=new Set(), failedGu=new Set();
 function toH(o){
   const now=seoulNow(), hr=o.h||[null,null,null,null,null,null,null], t=hr[now.day], known=!!o.h;
   let hsh=0; for(const ch of o.id) hsh=(hsh*31+ch.charCodeAt(0))%101;
@@ -425,8 +432,26 @@ function toH(o){
 function bboxDist(p,b){ const la=Math.min(Math.max(p.lat,b[0]),b[2]), lo=Math.min(Math.max(p.lng,b[1]),b[3]); return metersBetween(p.lat,p.lng,la,lo); }
 function ensureArea(){
   if(!window.SEOUL) return; const b=basePt(); if(!b||!b.lat) return;
-  Object.entries(SEOUL.gu).forEach(([gu,g])=>{ if(loadedGu.has(gu)||loadingGu.has(gu)) return; if(bboxDist(b,g.bbox)<1800){ loadingGu.add(gu); const sc=document.createElement('script'); sc.src='data/seoul/'+gu+'.js'; sc.onerror=()=>loadingGu.delete(gu); document.head.appendChild(sc); } });
+  Object.entries(SEOUL.gu).forEach(([gu,g])=>{ if(loadedGu.has(gu)||loadingGu.has(gu)||failedGu.has(gu)) return; if(bboxDist(b,g.bbox)<1800){ loadingGu.add(gu); const sc=document.createElement('script'); sc.src='data/seoul/'+gu+'.js'; sc.onerror=()=>{ loadingGu.delete(gu); failedGu.add(gu); sc.remove(); render(); }; document.head.appendChild(sc); } });
 }
+// ===== Loading and empty states for district data =====
+const areaBusy = () => loadingGu.size>0;
+// HIRA data has no separate 소화기내과/호흡기내과 code for most clinics: they are listed as 내과
+const DPAR = {gi:'im', resp:'im'};
+const hasDept = (h,d) => h.depts.includes(d) || (!!DPAR[d] && h.depts.includes(DPAR[d]));
+const parentNote = d => DPAR[d] ? `<div class="note">${I.shield}<span>${LD().parent(L(DEPT[d]), L(DEPT[DPAR[d]]))}</span></div>` : '';
+const nearAny = arr => arr.some(h=>distTo(h)<=40);
+const LDT = {
+  ko:{loading:'가까운 병원 정보를 불러오는 중이에요', loadingMore:'주변 지역 정보를 더 불러오는 중이에요', none:'이 위치 근처에는 보여 드릴 병원 정보가 없어요', noneSub:'지금은 서울 25개 구의 병원·약국 공공데이터만 들어 있어요. 기준 위치를 서울 안의 역이나 내 위치로 바꿔 보세요.', nonePh:'이 위치 근처에는 보여 드릴 약국 정보가 없어요', noneEr:'이 위치 근처에서 응급실 정보를 찾지 못했어요. 위급하면 바로 119에 전화하세요.', change:'기준 위치 바꾸기', far:'걸어서 40분 안에는 조건에 맞는 곳이 없어서, 더 먼 곳까지 보여 드려요.', failed:'일부 지역 정보를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.', retry:'다시 불러오기', parent:(a,b)=>`공공데이터에는 ‘${a}’가 따로 나뉘어 있지 않은 곳이 많아서, ${b}도 함께 보여 드려요.`},
+  en:{loading:'Loading nearby clinics…', loadingMore:'Loading more of the surrounding area…', none:'No clinic data near this location', noneSub:'For now the app only has public data for clinics and pharmacies in Seoul’s 25 districts. Try a station in Seoul or your own location as the base point.', nonePh:'No pharmacy data near this location', noneEr:'No emergency room found near this location. In an emergency, call 119 now.', change:'Change base point', far:'Nothing matches within a 40-minute walk, so farther places are shown.', failed:'Some area data could not be loaded. Check your internet connection.', retry:'Try again', parent:(a,b)=>`Most clinics are not listed under “${a}” in the public data, so ${b} clinics are shown too.`},
+  fr:{loading:'Chargement des établissements proches…', loadingMore:'Chargement des quartiers voisins…', none:'Aucune donnée d’établissement près de ce lieu', noneSub:'Pour l’instant, l’app ne contient que les données publiques des cabinets et pharmacies des 25 arrondissements de Séoul. Choisissez une station de Séoul ou votre position comme point de départ.', nonePh:'Aucune donnée de pharmacie près de ce lieu', noneEr:'Aucun service d’urgence trouvé près de ce lieu. En cas d’urgence, appelez le 119.', change:'Changer de point de départ', far:'Rien ne correspond à moins de 40 min à pied ; des lieux plus éloignés sont affichés.', failed:'Certaines données n’ont pas pu être chargées. Vérifiez votre connexion.', retry:'Réessayer', parent:(a,b)=>`La plupart des cabinets ne sont pas classés en « ${a} » dans les données publiques ; la ${b.toLowerCase()} est donc aussi affichée.`}
+};
+const LD = () => LDT[S.lang];
+function skelRows(n){
+  return `<div class="skel" role="status" aria-live="polite" aria-busy="true"><p class="sub" style="font-size:13px;margin:4px 0">${LD().loading}</p>${Array.from({length:n},(_,i)=>`<div class="hrow" aria-hidden="true"><span class="thumb sk"></span><span class="info"><i class="sk" style="width:${[62,48,70,55][i%4]}%;height:14px"></i><i class="sk" style="width:40%;height:11px"></i><i class="sk" style="width:${[78,66,72,60][i%4]}%;height:11px"></i></span></div>`).join('')}</div>`;
+}
+const loadNote = () => failedGu.size?`<div class="warn" role="alert" style="display:flex;flex-direction:column;gap:8px;align-items:flex-start"><span>${LD().failed}</span><button class="txtbtn" data-act="retryarea">${LD().retry}</button></div>`:(areaBusy()?`<p class="sub" role="status" aria-live="polite" style="font-size:12.5px">${LD().loadingMore}</p>`:'');
+const emptyNear = (msg) => failedGu.size ? '' : `<div class="card empty">${EM('map',48)}<b>${msg||LD().none}</b><p class="sub">${LD().noneSub}</p><button class="big ghost" data-act="loc" style="width:100%">${LD().change}</button></div>`;
 if(window.SEOUL){
   Object.keys(STN).forEach(k=>delete STN[k]); Object.assign(STN, SEOUL.stn);
   Object.values(STN).forEach(st=>st.lines=st.lines.filter(l=>LINE[l]).length?st.lines.filter(l=>LINE[l]):['2']);
@@ -546,9 +571,9 @@ function finish(){
 }
 function ranked(dept, level){
   const me=S.lang;
-  let list=H.filter(h=>h.depts.includes(dept) && h.lv===level);
-  if(!list.length && level===1) list=H.filter(h=>h.depts.includes(dept) && h.lv===2);
-  if(!list.length && level<3) list=H.filter(h=>h.depts.includes(dept) && h.lv===3);
+  let list=H.filter(h=>hasDept(h,dept) && h.lv===level);
+  if(!list.length && level===1) list=H.filter(h=>hasDept(h,dept) && h.lv===2);
+  if(!list.length && level<3) list=H.filter(h=>hasDept(h,dept) && h.lv===3);
   if(S.langOnly && me!=='ko') list=list.filter(h=>h.langs.includes(me));
   if(S.f.open) list=list.filter(h=>h.open);
   if(S.f.night) list=list.filter(h=>h.night);
@@ -596,6 +621,7 @@ function routeListBody(h){
 // ===== NAVER map (only where the API key works: ten-infosec.github.io, localhost) =====
 const NAVER_KEY_ID = 'p398j83512';
 let naverReady = false;
+const liveMaps = []; // NAVER map instances, destroyed before each re-render so their listeners do not outlive the DOM
 if(/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
   const sc=document.createElement('script');
   window.__naverInit=()=>{ naverReady=!!(window.naver&&naver.maps&&naver.maps.Map); render(); };
@@ -608,7 +634,7 @@ let mapList=[];
 function drawNaverMap(){
   const el=document.getElementById('nmap'); if(!el||!naverReady) return;
   const c=basePt(), sel=mapList.find(h=>h.id===S.hosp);
-  const map=new naver.maps.Map(el,{center:new naver.maps.LatLng(sel?sel.lat:c.lat, sel?sel.lng:c.lng), zoom:sel?17:16, scaleControl:false, mapDataControl:false, logoControlOptions:{position:naver.maps.Position.BOTTOM_LEFT}});
+  const map=new naver.maps.Map(el,{center:new naver.maps.LatLng(sel?sel.lat:c.lat, sel?sel.lng:c.lng), zoom:sel?17:16, scaleControl:false, mapDataControl:false, logoControlOptions:{position:naver.maps.Position.BOTTOM_LEFT}}); liveMaps.push(map);
   Object.entries(STN).forEach(([k,st])=>{ if(!st.lat||metersBetween(st.lat,st.lng,c.lat,c.lng)>2500) return; new naver.maps.Marker({map, position:new naver.maps.LatLng(st.lat,st.lng), icon:{content:`<div style="display:flex;align-items:center;gap:3px;font:700 11px 'Noto Sans KR';color:#333;white-space:nowrap"><i style="width:11px;height:11px;border-radius:50%;background:${LINE[st.lines[0]].c};border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2)"></i>${esc(stName(k))}</div>`, anchor:new naver.maps.Point(6,6)}}); });
   if(S.here==='me'&&S.me) new naver.maps.Marker({map, position:new naver.maps.LatLng(S.me.lat,S.me.lng), zIndex:200, icon:{content:`<div style="transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;background:#E1000F;border:3px solid #fff;box-shadow:0 0 0 6px rgba(225,0,15,.18)"></div>`}});
   mapList.slice(0,40).forEach((h,i)=>{
@@ -863,20 +889,21 @@ function vHome2(){
     <h2>${N().guideT}</h2>
     <div class="gcards">${N().guides.map(g=>`<button class="gcard" data-guide="${g[0]}">${EM({ins:'idcard',ref:'page',interp:'phone',rx:'pill'}[g[0]],30)}<span style="display:block;margin-top:6px">${g[1]}</span><small>${g[2]}</small></button>`).join('')}</div>
     <div class="sechead"><h2>${N().nearT}</h2><button data-near="all">${N().moreBtn} ›</button></div>
-    <div>${near.map(hRow).join('')}</div>
+    ${!near.length&&areaBusy()?skelRows(3):!nearAny(H)&&!areaBusy()?emptyNear():`<div>${near.map(hRow).join('')}</div>`}
+    ${near.length||failedGu.size?loadNote():''}
     <p class="foot">${RX().src}</p>
   </div>${tabs4()}`;
 }
 function vNearby2(){
   const d=S.dept||'all'; const q=S.qs.trim().toLowerCase();
-  let list=H.filter(h=>d==='all'||h.depts.includes(d));
+  let list=H.filter(h=>d==='all'||hasDept(h,d));
   if(q){ const qd=Object.keys(DEPT).filter(k=>['ko','en','fr'].some(l=>DEPT[k][l].toLowerCase().includes(q)));
     const qf={야간:'night',night:'night',soir:'night',nocturne:'night',주말:'weekend',weekend:'weekend','week-end':'weekend',응급:'er',emergency:'er',urgence:'er'};
     Object.entries(qf).forEach(([w,f])=>{ if(q.includes(w)) S.f[f]=true; });
     const hit=list.filter(h=>h.ko.toLowerCase().includes(q)||h.en.toLowerCase().includes(q)||h.depts.some(x=>qd.includes(x)));
     if(hit.length) list=hit; }
   ['open','night','weekend','er'].forEach(f=>{ if(S.f[f]) list=list.filter(h=>h[f]); });
-  { const near=list.filter(h=>distTo(h)<=40); if(near.length) list=near; }
+  let farOnly=false; { const near=list.filter(h=>distTo(h)<=40); if(near.length) list=near; else if(list.length) farOnly=true; }
   const fit=h=> d==='all'?0:(h.depts[0]===d?0:(h.depts.indexOf(d)<3?6:14));
   list=list.sort((a,c)=>(a.open?0:50)+distTo(a)+fit(a)-((c.open?0:50)+distTo(c)+fit(c)));
   return `${head(q?esc(N().searchRes(S.qs.trim())):T().nearTitle,true)}<div class="body">
@@ -884,8 +911,11 @@ function vNearby2(){
     <div class="chips">${[['open','fOpen'],['night','fNight'],['weekend','fWeekend'],['er','fEr']].map(([k,lab])=>`<button class="chip ${S.f[k]?'on':''}" data-filt="${k}" aria-pressed="${S.f[k]}">${X()[lab]}</button>`).join('')}</div>
     ${mapView(list)}
     <div class="sechead"><span class="sub">${RX().count(list.length)} · ${S.here==='me'?GX().meNear:esc(N().near(stName(S.here)))}</span><button data-act="loc">${PX().title} ›</button></div>
-    ${list.length?`<div>${list.slice(0,S.showN2).map(hRow).join('')}</div>`:`<p class="sub">${N().noMatch}</p>`}
-    ${list.length>S.showN2?`<button class="big ghost" data-act="showmore2">${RX().more(list.length-S.showN2)}</button>`:''}
+    ${d!=='all'?parentNote(d):''}
+    ${farOnly&&nearAny(H)?`<div class="note">${I.shield}<span>${LD().far}</span></div>`:''}
+    ${!nearAny(H)?(areaBusy()?skelRows(4):emptyNear()):list.length?`<div>${list.slice(0,S.showN2).map(hRow).join('')}</div>`:`<p class="sub">${N().noMatch}</p>`}
+    ${list.length||failedGu.size?loadNote():''}
+    ${list.length>S.showN2&&nearAny(H)?`<button class="big ghost" data-act="showmore2">${RX().more(list.length-S.showN2)}</button>`:''}
     ${S.hosp&&list.some(h=>h.id===S.hosp)?hosDetail(H.find(h=>h.id===S.hosp)):''}
   </div>${tabs4()}`;
 }
@@ -930,7 +960,7 @@ function miniMap(h){
 function drawNaverMini(){
   const el=document.getElementById('nmini'); if(!el||!naverReady) return;
   const h=H.find(x=>x.id===S.hosp); if(!h) return;
-  const map=new naver.maps.Map(el,{center:new naver.maps.LatLng(h.lat,h.lng), zoom:17, scaleControl:false, mapDataControl:false, zoomControl:false, logoControlOptions:{position:naver.maps.Position.BOTTOM_LEFT}});
+  const map=new naver.maps.Map(el,{center:new naver.maps.LatLng(h.lat,h.lng), zoom:17, scaleControl:false, mapDataControl:false, zoomControl:false, logoControlOptions:{position:naver.maps.Position.BOTTOM_LEFT}}); liveMaps.push(map);
   new naver.maps.Marker({map, position:new naver.maps.LatLng(h.lat,h.lng), icon:{content:`<div style="transform:translate(-50%,-100%);background:#000091;color:#fff;border-radius:999px;padding:4px 9px;font:500 11px 'Noto Sans KR';white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.2)">${esc(nm(h))}</div>`}});
   if(S.here==='me'&&S.me) new naver.maps.Marker({map, position:new naver.maps.LatLng(S.me.lat,S.me.lng), icon:{content:`<div style="transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;background:#E1000F;border:3px solid #fff"></div>`}});
 }
@@ -968,10 +998,11 @@ function vHos(){
   </div>${tabs4()}`;
 }
 function vPharm(){
-  const list=PH.slice().sort((a,c)=>distTo(a)-distTo(c)).slice(0,15);
+  let list=PH.slice().sort((a,c)=>distTo(a)-distTo(c)).slice(0,15); if(!nearAny(list)) list=[];
   const langKo={en:'영어',fr:'프랑스어',ko:'한국어'}[S.lang];
   return `${head(N().pharmT,true)}<div class="body">
     <div class="note">${I.shield}<span>${RX().phNote}</span></div>
+    ${!list.length?(areaBusy()?skelRows(4):emptyNear(LD().nonePh)):''}${list.length||failedGu.size?loadNote():''}
     <div>${list.map(p=>`<div class="hrow"><div class="thumb">${facade(p.ko,'ph')}</div><div class="info" style="cursor:default"><b>${esc(S.lang==='ko'?p.ko:p.en)}</b>
       <span class="meta">${lines(p.st)}<span>${esc(T().stn(stName(p.st)))} ${T().exit(p.exit)} · ${T().walk(p.walk)}</span></span>
       <span class="meta"><span>${N().walkMin(distTo(p))}</span>${p.tel?`<a href="tel:${p.tel}" style="color:var(--accent)">${esc(p.tel)}</a>`:''}<button data-nroute="${p.id}" style="background:none;border:none;color:#03A94D;font-weight:700;cursor:pointer;padding:4px 0">${T().route} ↗</button></span></div></div>`).join('')}</div>
@@ -1090,10 +1121,12 @@ function vResult(){
       <span class="sub">${X().sortL}</span>
       <div class="chips">${['rec','rate','dist'].map(k=>`<button class="chip ${S.sort===k?'on':''}" data-sort="${k}">${T()['sort'+k[0].toUpperCase()+k.slice(1)]}</button>`).join('')}</div>
     </div>
+    ${parentNote(S.dept)}
     ${mapView(list)}
     ${S.lang!=='ko'?`<div class="note">${I.shield}<span>${RX().langNote}</span></div>`:''}
-    ${list.length?list.slice(0,S.showN).map((h,i)=>hosCard(h,i,true)).join(''):`<p class="sub">${RX().none}</p>`}
-    ${list.length>S.showN?`<button class="big ghost" data-act="showmore">${RX().more(list.length-S.showN)}</button>`:''}
+    ${!nearAny(H)?(areaBusy()?skelRows(3):emptyNear()):list.length?list.slice(0,S.showN).map((h,i)=>hosCard(h,i,true)).join(''):`<p class="sub">${RX().none}</p>`}
+    ${list.length||failedGu.size?loadNote():''}
+    ${list.length>S.showN&&nearAny(H)?`<button class="big ghost" data-act="showmore">${RX().more(list.length-S.showN)}</button>`:''}
     <p class="foot">${T().footRes}</p>
   </div>${tabs4()}`;
 }
@@ -1106,6 +1139,7 @@ function vEmergency(){
     <p class="sub">${T().tip119}</p>
     <div class="card"><div class="row"><h2>${T().l1330}</h2><span class="mono" style="font-size:18px;color:var(--accent)">1330</span></div><p class="sub" style="margin-top:6px">${T().tip1330}</p></div>
     <h2>${T().nearER}</h2>
+    ${!er.length?(areaBusy()?skelRows(2):`<p class="sub">${LD().noneEr}</p>`):''}
     ${er.map(h=>`<div class="card"><div class="row"><b>${esc(nm(h))}</b><span class="tag">${esc(L(LV[h.lv])[0])}</span></div><div class="meta" style="margin-top:6px">${lines(h.st)}<span>${esc(T().stn(stName(h.st)))} · ${T().walk(h.walk)}</span></div></div>`).join('')}
     <p class="sub">${T().emFoot}</p>
   </div>${tabs4()}`;
@@ -1192,6 +1226,7 @@ function render(){
   let h;
   if(S.onb) h=vOnb();
   else h=({home:vHome2,start:vHome,chat:vChat,result:vResult,emergency:vEmergency,book:vBook,done:vDone,nearby:vNearby2,ask:vAsk,pharm:vPharm,guide:vGuide,noti:vNoti,mine:vMine,more:vMore,place:vPlace,hos:vHos})[S.view]();
+  while(liveMaps.length){ const m=liveMaps.pop(); try{ m.destroy(); }catch(err){} }
   app.innerHTML=h;
   drawNaverMap(); drawNaverMini();
   const cb=document.getElementById('chatbody'); if(cb) cb.scrollTop=cb.scrollHeight;
@@ -1214,6 +1249,7 @@ app.addEventListener('click',e=>{
   else if(d.onb){ if(d.onb==='slide') S.slide++; else { if(d.onb==='intro') S.slide=0; S.onb=d.onb; } }
   else if(d.perm){ const [k,v]=d.perm.split(':'); S.perm[k]=v==='on'; if(k==='loc'&&v==='on') locate(render); S.onb = k==='loc' ? 'noti' : null; if(!S.onb) S.view='home'; }
   else if(d.tab){ S.view={home:'home',consult:'start',mine:'mine',more:'more'}[d.tab]; S.qs=''; }
+  else if(d.act==='retryarea'){ failedGu.clear(); }
   else if(d.act==='loc'){ S.placeBack=S.view; S.view='place'; S.pq=''; }
   else if(d.place){ if(d.place==='me'){ if(S.me&&!S.meFar) S.here='me'; else { S.perm.loc=true; locate(render); } } else S.here=d.place; S.hosp=null; S.view=S.placeBack||'home'; }
   else if(d.act==='noti'){ S.view='noti'; }
