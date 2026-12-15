@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Parcours de soins라는 이름의 휴대폰 화면 모양 건강 상담 앱 데모로, 한국에 사는 외국인을 위한 것입니다. 한국어, 영어, 프랑스어로 증상을 적으면 질문 몇 개를 거쳐 동네 의원, 종합병원, 대학병원 중 어디로 가야 할지와 진료과 후보, 지하철역과 평점, 진료 언어를 붙인 병원 추천, 예약, 접수처에 보여 줄 한국어 카드, 원내 길안내까지 이어집니다. 병원 정보는 합성 데이터이고 국기 색 파랑과 빨강을 씁니다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
-:root{--bg:#F6F6F2;--card:#FFFFFF;--ink:#333333;--sub:#6B6B66;--line:#E3E3DE;--accent:#000091;--accentBg:#E3E3FD;--red:#E1000F;--redBg:#FDE8E8;--soft:#EFEFEB}
+:root{--bg:#F6F6F2;--card:#FFFFFF;--ink:#333333;--sub:#5E5E59;--line:#E3E3DE;--accent:#000091;--accentBg:#E3E3FD;--red:#E1000F;--redBg:#FDE8E8;--soft:#EFEFEB;--naver:#00703C}
 *{box-sizing:border-box}
 html,body{margin:0;background:#E6E6E1;color:var(--ink);font-family:'Noto Sans KR',sans-serif}
 button{font:inherit;color:inherit}
@@ -17,6 +17,11 @@ button{font:inherit;color:inherit}
 #app{flex:1;display:flex;flex-direction:column;min-height:0}
 .head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px;min-height:56px}
 .head .t{font-weight:700;font-size:15px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.head .t:focus{outline:none}.head .t:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.search:focus-within,.inputbar input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.big:focus-visible,.splash:focus-visible{outline-offset:3px}
+[data-act="er"]:focus-visible,.big.red:focus-visible{outline-color:var(--red)}
 .icon{background:none;border:none;cursor:pointer;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px}
 .icon:hover{background:var(--soft)}
 .langs{display:flex;background:var(--soft);border-radius:999px;padding:3px}
@@ -120,7 +125,7 @@ ol.route .n{width:22px;height:22px;border-radius:50%;background:var(--accent);co
 .langpick button.on{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .dim{flex:1;display:flex;flex-direction:column;justify-content:flex-end;background:#8a8a86;position:relative}
 .dim .over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:70px 24px 0;text-align:center;color:#222}
-.dim .over b{font-size:21px}.dim .over p{color:#3c3c3a;font-size:14px;margin-top:8px}
+.dim .over b{font-size:21px}.dim .over p{color:#1F1F1E;font-size:14px;margin-top:8px}
 .sheet{position:relative;background:var(--card);border-radius:26px 26px 0 0;padding:22px 22px 20px;display:flex;flex-direction:column;gap:12px;z-index:2}
 .sheet.float{border-radius:24px;margin:0 12px 14px}
 .sheet h2{font-size:19px;line-height:1.45}
@@ -141,10 +146,10 @@ ol.route .n{width:22px;height:22px;border-radius:50%;background:var(--accent);co
 .tile.big svg{color:var(--accent)}
 .tile.big{padding-bottom:6px}
 .rowlink{display:flex;align-items:center;gap:10px;background:none;border:none;border-bottom:1px solid var(--line);padding:12px 2px;cursor:pointer;text-align:left;min-height:52px;width:100%}
-.rowlink b{font-size:15px}.rowlink .line{flex:none;color:#fff}.rowlink span{color:var(--sub);font-size:12.5px;flex:1}
+.rowlink b{font-size:15px}.rowlink .line{flex:none}.rowlink span{color:var(--sub);font-size:12.5px;flex:1}
 .banner{border:none;border-radius:16px;padding:16px 18px;text-align:left;cursor:pointer;position:relative;min-height:88px;display:flex;flex-direction:column;justify-content:center;gap:3px}
 .banner small{font-size:12px}.banner b{font-size:16px;line-height:1.4}
-.banner .cnt{position:absolute;right:12px;bottom:10px;font-size:11px;background:rgba(0,0,0,.18);color:#fff;border-radius:999px;padding:2px 8px}
+.banner .cnt{position:absolute;right:12px;bottom:10px;font-size:11px;background:rgba(0,0,0,.6);color:#fff;border-radius:999px;padding:2px 8px}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:4px}
 .seg button{border:none;background:none;border-radius:9px;padding:10px;font-size:14px;color:var(--sub);cursor:pointer;min-height:42px}
 .seg button.on{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.06)}
@@ -709,10 +714,10 @@ function reasonText(h){
 // ===== Render =====
 const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function langSwitch(){ return `<div class="langs" role="group" aria-label="Language">${['ko','en','fr'].map(l=>`<button class="${S.lang===l?'on':''}" data-lang="${l}">${l.toUpperCase()}</button>`).join('')}</div>`; }
-function head(title, back){ return `<div class="head">${back?`<button class="icon" data-act="back" aria-label="Back">${I.back}</button>`:'<span style="width:44px"></span>'}<span class="t">${title}</span>${langSwitch()}</div>`; }
+function langSwitch(){ return `<div class="langs" role="group" aria-label="${A11().lang}">${['ko','en','fr'].map(l=>`<button class="${S.lang===l?'on':''}" data-lang="${l}">${l.toUpperCase()}</button>`).join('')}</div>`; }
+function head(title, back){ return `<div class="head">${back?`<button class="icon" data-act="back" aria-label="${A11().back}">${I.back}</button>`:'<span style="width:44px"></span>'}<span class="t" id="vt" tabindex="-1">${title}</span>${langSwitch()}</div>`; }
 function tabs(){ const t=(id,ic)=>`<button class="tab ${S.tab===id?'on':''}" data-tab="${id}">${I[ic]}<span>${T()[id]}</span></button>`; return `<nav class="tabs">${t('consult','steth')}${t('history','clock')}${t('profile','user')}</nav>`; }
-function lines(st){ return STN[st].lines.map(l=>`<span class="line" style="background:${LINE[l].c}">${esc(L(LINE[l]))}</span>`).join(''); }
+function lines(st){ return STN[st].lines.map(l=>`<span class="line" style="background:${LINE[l].c};color:${onColor(LINE[l].c)}">${esc(L(LINE[l]))}</span>`).join(''); }
 function hosCard(h,i,showWhy){
   const me=S.lang;
   return `<div class="card hcard" style="${h.open?'':'opacity:.6'}${S.hosp===h.id?';border-color:var(--accent)':''}">
@@ -761,7 +766,7 @@ function drawNaverMap(){
 }
 function mapView(list){
   mapList=list;
-  if(naverReady) return `<div class="map" id="nmap" aria-label="NAVER map"></div>`;
+  if(naverReady) return `<div class="map" id="nmap" role="region" aria-label="${A11().nmap}"></div>`;
   // drawn fallback map: fit to the shown places and the chosen station, real coordinates
   const pts=list.slice(0,30).filter(h=>h.lat), c=basePt();
   if(!pts.length||!c.lat) return '';
@@ -772,7 +777,7 @@ function mapView(list){
   const line=(keys,col,w)=>`<polyline points="${keys.map(k=>P(STN[k].lat,STN[k].lng).join(',')).join(' ')}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" opacity=".8"/>`;
   const L2=[{k:'x',lat:37.5491,lng:126.9040}].concat(['hapjeong','hongik','sinchon','ewha'].map(k=>({k,lat:STN[k].lat,lng:STN[k].lng})),[{k:'y',lat:37.5577,lng:126.9562}]);
   const l2=`<polyline points="${L2.map(o=>P(o.lat,o.lng).join(',')).join(' ')}" stroke="#00A84D" stroke-width="5" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity=".75"/>`;
-  return `<div class="map" role="img" aria-label="Map (simplified)">
+  return `<div class="map" role="group" aria-label="${A11().smap}">
     <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0">${l2}${line(['hongik','sogang'],'#5FA98E',4)}${line(['hapjeong','hapjeong'],'#CD7C2F',4)}</svg>
     ${Object.entries(STN).map(([k,st])=>[k,st,P(st.lat,st.lng)]).filter(([k,st,[x,y]])=>x>2&&x<98&&y>2&&y<98).sort((a,b)=>metersBetween(a[1].lat,a[1].lng,c.lat,c.lng)-metersBetween(b[1].lat,b[1].lng,c.lat,c.lng)).slice(0,8).map(([k,st,[x,y]])=>`<span class="stn" style="left:${x}%;top:${y}%"><i style="background:${LINE[st.lines[0]].c}"></i>${esc(stName(k))}</span>`).join('')}
     ${pts.map((h,i)=>{ const [x,y]=P(h.lat,h.lng); return (i<3||S.hosp===h.id)?`<button class="pin ${S.hosp===h.id?'on':''}" data-pin="${h.id}" style="left:${x}%;top:${y}%">${esc(nm(h))}</button>`:`<button class="dot" data-pin="${h.id}" style="left:${x}%;top:${y}%" aria-label="${esc(nm(h))}"></button>`; }).join('')}
@@ -960,7 +965,7 @@ function illo(i){
   return `<svg class="ill" viewBox="0 0 210 170" aria-hidden="true"><rect x="40" y="36" width="130" height="86" rx="14" fill="${B}"/><rect x="56" y="56" width="98" height="9" rx="4.5" fill="#fff"/><rect x="56" y="74" width="74" height="9" rx="4.5" fill="#fff" opacity=".7"/><rect x="56" y="92" width="86" height="9" rx="4.5" fill="#fff" opacity=".7"/><rect x="40" y="130" width="130" height="5" rx="2.5" fill="${R}" opacity=".85"/><text x="150" y="58" font-size="14" fill="#fff" font-weight="700">가</text></svg>`;
 }
 function vOnb(){
-  if(S.onb==='splash') return `<button class="splash" data-onb="lang" aria-label="Start">
+  if(S.onb==='splash') return `<button class="splash" data-onb="lang" aria-label="${A11().start}">
     <div class="sflag"><i></i><i></i><i></i></div>
     <div class="smid">${EM('hospital',96)}<h1>Parcours de soins</h1><p>${({ko:'건강 상담부터 맞춤 병원 추천까지',en:'From a health check to the right clinic for you',fr:'Du bilan de santé au bon médecin pour vous'})[S.lang]}</p></div>
     <small>${({ko:'화면을 누르면 시작해요',en:'Tap to start',fr:'Touchez pour commencer'})[S.lang]}</small></button>`;
@@ -987,13 +992,13 @@ function hRow(h){ return `<div class="hrow"><div class="thumb">${facade(h.ko+h.e
   <span class="meta">${openTag(h)}</span>
   <span class="meta"><span>${N().walkMin(distTo(h))}</span><span>·</span>${lines(h.st)}<span>${esc(stName(h.st))}</span></span>
   <span class="meta">${h.real?`<span>${esc((S.view==='nearby'&&S.dept&&S.dept!=='all'&&h.depts.includes(S.dept)?[S.dept].concat(h.depts.filter(x=>x!==S.dept)):h.depts).slice(0,3).map(d=>L(DEPT[d]||DEPT.im)).join(' · '))}</span>${h.doc?`<span>·</span><span>${RX().docs(h.doc)}</span>`:''}`:`<span class="star">★ ${h.rate.toFixed(1)}</span><span>(${h.rev})</span><span>·</span><span>${esc(L(DEPT[h.depts[0]]))}</span>`}</span></button>
-  <button class="heart ${S.fav.includes(h.id)?'on':''}" data-fav="${h.id}" aria-label="♥">${S.fav.includes(h.id)?DI.heartF:DI.heart}</button></div>`; }
+  <button class="heart ${S.fav.includes(h.id)?'on':''}" data-fav="${h.id}" aria-label="${esc(A11().save(nm(h)))}" aria-pressed="${S.fav.includes(h.id)}">${S.fav.includes(h.id)?DI.heartF:DI.heart}</button></div>`; }
 function vHome2(){
   const b=N().banners[S.banner]; const bg=['var(--accentBg)','var(--soft)','#FFF7E6'][S.banner];
   const near=H.filter(h=>h.lv===1).sort((a,c)=>(a.open?0:50)+distTo(a)-((c.open?0:50)+distTo(c))).slice(0,4);
   const depts=['all','peds','ent','im','gi','derm','eye','ortho','uro','neuro','surg','resp'];
   return `${topBar()}<div class="body">
-    <label class="search">${DI.search}<input id="q" placeholder="${esc(N().searchPh)}" value="${esc(S.qs)}" aria-label="search"></label>
+    <label class="search">${DI.search}<input id="q" placeholder="${esc(N().searchPh)}" value="${esc(S.qs)}" aria-label="${esc(N().searchPh)}"></label>
     <div class="tiles">
       <button class="tile big" data-tab="consult"><span>${N().aiT}<small>${N().aiSub}</small></span><span style="align-self:flex-end;display:flex;gap:2px;align-items:flex-end">${EM('speech',34)}${EM('doctor',58)}</span></button>
       ${[['open','fOpen','clock'],['night','fNight','moon'],['weekend','fWeekend','cal'],['er','fEr','amb']].map(([k,l,e])=>`<button class="tile" data-quick="${k}">${X()[l]}<span style="align-self:flex-end">${EM(e,30)}</span></button>`).join('')}
@@ -1054,6 +1059,14 @@ const HDT = {
   fr:{romNote:'Transcription en lettres latines pour vous aider à lire le nom. L’enseigne et NAVER Map utilisent le nom coréen ci-dessus.', title:'Fiche de l’établissement', detail:'Voir la fiche', hours:'Horaires', today:'Aujourd’hui', lunch:'Pause déjeuner', noLunch:'Pause déjeuner non indiquée', depts:'Spécialités', doctors:'Médecins', docN:n=>`${n}`, docUnk:'Non indiqué', addr:'Adresse', loc:'Emplacement', subway:'En métro', call:'Appeler', noTel:'Pas de numéro dans les données publiques', copy:'Copier l’adresse', copied:'Copié', hrsNote:'Les horaires peuvent changer les jours fériés. Appelez avant de venir.', noHrsNote:'Les horaires de cet établissement ne figurent pas dans les données publiques. Appelez avant de venir.', distance:m=>`Environ ${m} min à pied du point de départ`, src:'Nom, adresse, téléphone, spécialités, nombre de médecins et horaires : données publiques HIRA (sept. 2026). Notes, langues et attente ne figurent pas dans ces données et ne sont pas affichées.'}
 };
 const HD = () => HDT[S.lang];
+const A11T = {
+  ko:{lang:'언어 선택', back:'뒤로', send:'보내기', start:'시작하기', nmap:'네이버 지도', smap:'간단한 지도: 병원 위치', save:n=>`${n} 저장`},
+  en:{lang:'Language', back:'Back', send:'Send', start:'Start', nmap:'NAVER map', smap:'Simplified map of clinic locations', save:n=>`Save ${n}`},
+  fr:{lang:'Langue', back:'Retour', send:'Envoyer', start:'Commencer', nmap:'Carte NAVER', smap:'Carte simplifiée des établissements', save:n=>`Enregistrer ${n}`}
+};
+const A11 = () => A11T[S.lang];
+// text colour (white or near-black) with the better contrast on a subway line colour
+function onColor(hex){ const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)); const Lm=.2126*c[0]+.7152*c[1]+.0722*c[2]; return (1.05/(Lm+.05))>=((Lm+.05)/.05)?'#fff':'#000'; }
 function weekTable(h){
   if(!h.hrsKnown) return `<p class="sub" style="font-size:13px">${HD().noHrsNote}</p>`;
   const now=seoulNow().day;
@@ -1063,7 +1076,7 @@ function weekTable(h){
     <p class="sub" style="font-size:11.5px">${HD().hrsNote}</p>`;
 }
 function miniMap(h){
-  if(naverReady) return `<div class="map" id="nmini" style="height:170px" aria-label="NAVER map"></div>`;
+  if(naverReady) return `<div class="map" id="nmini" style="height:170px" role="region" aria-label="${A11().nmap}"></div>`;
   const dla=.0032, dlo=.0042, a0=h.lat-dla, a1=h.lat+dla, o0=h.lng-dlo, o1=h.lng+dlo;
   const P=(lat,lng)=>[+(100*(lng-o0)/(o1-o0)).toFixed(2), +(100*(a1-lat)/(a1-a0)).toFixed(2)];
   const sts=Object.entries(STN).filter(([k,st])=>st.lat&&st.lat>a0&&st.lat<a1&&st.lng>o0&&st.lng<o1);
@@ -1092,10 +1105,10 @@ function vHos(){
       <h1>${esc(nm(h))}${romLine(h.ko)}</h1>${S.lang==='ko'?'':`<p class="sub" style="font-size:11.5px;margin:2px 0 4px">${HD().romNote}</p>`}
       <div class="meta"><span class="tag">${esc(typeLabel(h))}</span><span class="tag">${esc(L(LV[h.lv])[0])}</span>${h.er?`<span class="tag" style="color:var(--red)">${X().fEr}</span>`:''}</div>
       <div class="meta" style="margin-top:4px">${openTag(h)}</div></div>
-      <button class="heart ${fav?'on':''}" data-fav="${h.id}" aria-label="♥" aria-pressed="${fav}">${fav?DI.heartF:DI.heart}</button></div>
+      <button class="heart ${fav?'on':''}" data-fav="${h.id}" aria-label="${esc(A11().save(nm(h)))}" aria-pressed="${fav}">${fav?DI.heartF:DI.heart}</button></div>
     <div class="hacts">
       ${h.tel?`<a class="hact" href="tel:${esc(h.tel)}">${sv('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',22)}<span>${HD().call}</span></a>`:`<span class="hact dis" aria-disabled="true">${sv('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',22)}<span>${HD().call}</span></span>`}
-      <button class="hact" data-nroute="${h.id}" style="color:#03A94D">${DI.pin}<span>${T().route}</span></button>
+      <button class="hact" data-nroute="${h.id}" style="color:var(--naver)">${DI.pin}<span>${T().route}</span></button>
       ${h.open?`<button class="hact" data-quickbook="${h.id}:${dept}">${DI.doc}<span>${X().modeNow}</span></button>`:''}
     </div>
     ${!h.tel?`<p class="sub" style="font-size:12px;margin-top:-6px">${HD().noTel}</p>`:''}
@@ -1123,7 +1136,7 @@ function vPharm(){
     ${!list.length?(areaBusy()?skelRows(4):emptyNear(LD().nonePh)):''}${list.length||failedGu.size?loadNote():''}
     <div>${list.map(p=>`<div class="hrow"><div class="thumb">${facade(p.ko,'ph')}</div><div class="info" style="cursor:default"><b>${esc(S.lang==='ko'?p.ko:p.en)}${romLine(p.ko)}</b>
       <span class="meta">${lines(p.st)}<span>${esc(T().stn(stName(p.st)))} ${T().exit(p.exit)} · ${T().walk(p.walk)}</span></span>
-      <span class="meta"><span>${N().walkMin(distTo(p))}</span>${p.tel?`<a href="tel:${p.tel}" style="color:var(--accent)">${esc(p.tel)}</a>`:''}<button data-nroute="${p.id}" style="background:none;border:none;color:#03A94D;font-weight:700;cursor:pointer;padding:4px 0">${T().route} ↗</button></span></div></div>`).join('')}</div>
+      <span class="meta"><span>${N().walkMin(distTo(p))}</span>${p.tel?`<a href="tel:${p.tel}" style="color:var(--accent)">${esc(p.tel)}</a>`:''}<button data-nroute="${p.id}" style="background:none;border:none;color:var(--naver);font-weight:700;cursor:pointer;padding:4px 0">${T().route} ↗</button></span></div></div>`).join('')}</div>
     ${S.lang!=='ko'?`<div class="kcard"><small>${X().showPharm}</small><p class="ko" lang="ko">처방전 약을 받으러 왔어요. ${langKo}로 복용 방법을 알려 주세요.</p></div>`:''}
   </div>${tabs4()}`;
 }
@@ -1220,7 +1233,7 @@ function vChat(){
     }).join('')}
     ${q&&!S.awaitMeds?`<div class="chips" style="justify-content:flex-end">${q.o.map(o=>`<button class="chip" data-ans="${o[0]}">${esc(L(o[1]))}</button>`).join('')}</div>`:''}
   </div>
-  <div class="inputbar"><input id="chatin" aria-label="${esc(T().typeAns)}" placeholder="${esc(T().typeAns)}" value="${esc(S.chatInput)}"><button class="send" data-act="send" aria-label="Send">↑</button></div>
+  <div class="inputbar"><input id="chatin" aria-label="${esc(T().typeAns)}" placeholder="${esc(T().typeAns)}" value="${esc(S.chatInput)}"><button class="send" data-act="send" aria-label="${A11().send}">↑</button></div>
   ${S.q>=2?`<button class="skip" data-act="finish">${T().finishHere}</button>`:'<div style="height:12px"></div>'}`;
 }
 function vResult(){
@@ -1352,8 +1365,19 @@ function vProfile(){
     <div class="card"><h2>${T().maker}</h2><p class="sub" style="margin-top:6px">엄태은 · github.com/ten-infosec</p></div>
   </div>${tabs4()}`;
 }
+// Each render() replaces #app, so keyboard focus is kept: the same control (same id or data-*) gets focus back,
+// and when the screen changes, focus moves to the screen title so keyboard and screen-reader users start at the top.
+let lastScreen='';
+function focusKey(el){
+  if(!el||el===document.body||!app.contains(el)) return null;
+  if(el.id) return '#'+CSS.escape(el.id);
+  for(const a of el.attributes) if(a.name.startsWith('data-')) return `[${a.name}="${CSS.escape(a.value)}"]`;
+  return null;
+}
 function render(){
   document.documentElement.lang=S.lang;
+  const fk=focusKey(document.activeElement);
+  const screen=S.onb?'onb:'+S.onb+':'+S.slide:S.view;
   ensureArea();
   let h;
   if(S.onb) h=vOnb();
@@ -1364,6 +1388,11 @@ function render(){
   saveState();
   const cb=document.getElementById('chatbody'); if(cb) cb.scrollTop=cb.scrollHeight;
   const dt=document.getElementById('detail'); if(dt&&S.scrollDetail){ dt.scrollIntoView({block:'nearest'}); S.scrollDetail=false; }
+  if(fk){
+    const tgt=(screen===lastScreen&&app.querySelector(fk))||document.getElementById('vt')||app.querySelector('h1,[data-olang].on,button');
+    if(tgt){ if(tgt.tagName==='H1'&&!tgt.hasAttribute('tabindex')) tgt.setAttribute('tabindex','-1'); try{ tgt.focus({preventScroll:true}); }catch(err){} }
+  }
+  lastScreen=screen;
 }
 
 // ===== Events =====
