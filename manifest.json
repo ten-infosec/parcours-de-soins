@@ -1,0 +1,19 @@
+{
+  "name": "Parcours de soins",
+  "short_name": "Parcours",
+  "description": "외국인을 위한 건강 상담과 서울 병원 찾기 데모 (한국어 / English / Français). 진단이 아니에요.",
+  "lang": "ko",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F6F2",
+  "theme_color": "#000091",
+  "categories": ["medical", "health", "travel"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

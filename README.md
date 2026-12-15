@@ -7,6 +7,7 @@
 - 지하철역 좌표: 서울특별시 지하철역 좌표정보 (공공데이터포털, 2026.10.)
 - 내 위치 또는 지하철역 기준 거리, 네이버 지도 (NAVER Cloud Platform Maps, Web Dynamic Map)
 - 접수처·의사·약사에게 보여 주는 한국어 카드
+- 홈 화면에 추가 (PWA): manifest.json, sw.js — 한 번 연 화면과 구 데이터는 오프라인에서도 열림
 
 대기 인원, 진료비, 접수 기능은 예시이며 실제 병원에 접수되지 않습니다. 의학적 진단이 아닙니다.
 
@@ -17,6 +18,7 @@ Icons: Microsoft Fluent Emoji (MIT License).
 ```
 python3 -m http.server 8765          # 저장소 루트에서
 node tests/run-symptom-tests.js      # 증상 문장 30개 (KO/EN/FR 각 10개): 진료과 Top-1과 응급 신호 확인
+node tests/run-pwa.js                # manifest·아이콘·서비스 워커 오프라인 새로고침·'홈 화면에 추가' 카드
 node tests/run-e2e.js                # 온보딩 → 홈 → 병원 → 상담 → 응급 → 내 진료 → 더보기 (KO/EN/FR), 페이지 오류 시 실패
 node tools/build-er-index.js         # 구별 데이터에서 응급실 목록(data/seoul/er.js)을 다시 만들기
 ```

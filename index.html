@@ -2,7 +2,14 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000091">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Parcours">
 <title>Parcours de soins · 외국인 건강 상담과 병원 추천 데모</title>
 <meta name="claude:search" content="Parcours de soins라는 이름의 휴대폰 화면 모양 건강 상담 앱 데모로, 한국에 사는 외국인을 위한 것입니다. 한국어, 영어, 프랑스어로 증상을 적으면 질문 몇 개를 거쳐 동네 의원, 종합병원, 대학병원 중 어디로 가야 할지와 진료과 후보, 지하철역과 평점, 진료 언어를 붙인 병원 추천, 예약, 접수처에 보여 줄 한국어 카드, 원내 길안내까지 이어집니다. 병원 정보는 합성 데이터이고 국기 색 파랑과 빨강을 씁니다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
@@ -168,6 +175,7 @@ ol.route .n{width:22px;height:22px;border-radius:50%;background:var(--accent);co
 .skel .thumb.sk{border-radius:12px}
 @keyframes skm{0%{background-position:100% 0}100%{background-position:-100% 0}}
 @media (prefers-reduced-motion:reduce){.sk{animation:none}}
+@media (display-mode:standalone){html,body{background:var(--bg)}.wrap{padding:0;min-height:100vh;min-height:100dvh}.phone{max-width:none;height:100vh;height:100dvh;max-height:none;min-height:0;border-radius:0;box-shadow:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}}
 .empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
 .empty b{font-size:15px}.empty p{font-size:13px;line-height:1.6}
 .heart{background:none;border:none;cursor:pointer;color:#B9B9B3;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center}
@@ -951,6 +959,34 @@ const NX = {
  }
 };
 const N = () => NX[S.lang];
+// ===== Add to home screen (PWA) =====
+const PWX = {
+  ko:{t:'홈 화면에 추가', p:'홈 화면에 아이콘을 두면 주소를 치지 않고 앱처럼 바로 열 수 있어요.', btn:'홈 화면에 추가하기', done:'홈 화면에 추가했어요.', inApp:'지금 홈 화면 아이콘으로 열려 있어요.',
+    ios:'Safari 아래쪽(아이패드는 위쪽)의 공유 버튼 □↑을 누르고 ‘홈 화면에 추가’를 고르세요.', other:'브라우저 메뉴(⋮ 또는 ⋯)에서 ‘홈 화면에 추가’나 ‘앱 설치’를 고르세요. 브라우저에 따라 이 메뉴가 없을 수도 있어요.',
+    off:'한 번 연 화면과 구 데이터는 인터넷이 끊겨도 열려요. 네이버 지도는 인터넷이 있어야 보여요.'},
+  en:{t:'Add to home screen', p:'Put an icon on your home screen to open the app directly, without typing the address.', btn:'Add to home screen', done:'Added to your home screen.', inApp:'You opened this from your home screen icon.',
+    ios:'In Safari, tap the Share button □↑ at the bottom (top on iPad), then choose “Add to Home Screen”.', other:'Open your browser menu (⋮ or ⋯) and choose “Add to Home screen” or “Install app”. Some browsers do not have this option.',
+    off:'Screens and district data you have already opened also work without internet. NAVER Map needs internet.'},
+  fr:{t:'Ajouter à l’écran d’accueil', p:'Placez une icône sur votre écran d’accueil pour ouvrir l’app directement, sans taper l’adresse.', btn:'Ajouter à l’écran d’accueil', done:'Ajoutée à votre écran d’accueil.', inApp:'Vous l’avez ouverte depuis l’icône de l’écran d’accueil.',
+    ios:'Dans Safari, touchez le bouton Partager □↑ en bas (en haut sur iPad), puis «\u00a0Sur l’écran d’accueil\u00a0».', other:'Ouvrez le menu du navigateur (⋮ ou ⋯) et choisissez «\u00a0Ajouter à l’écran d’accueil\u00a0» ou «\u00a0Installer l’application\u00a0». Certains navigateurs n’ont pas cette option.',
+    off:'Les écrans et les données d’arrondissement déjà ouverts fonctionnent aussi sans internet. NAVER Map a besoin d’internet.'}
+};
+const PW = () => PWX[S.lang];
+let installEvt=null, installDone=false;
+const isStandalone = () => { try{ return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches) || navigator.standalone===true; }catch(err){ return false; } };
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+const swOk = () => 'serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1');
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt=e; if(S.view==='more'&&!S.onb) render(); });
+window.addEventListener('appinstalled', () => { installEvt=null; installDone=true; if(S.view==='more'&&!S.onb) render(); });
+if(swOk()){ window.addEventListener('load', () => { try{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(err){} }); }
+function installCard(){
+  let body;
+  if(isStandalone()) body=`<p class="sub" style="margin-top:6px">${PW().inApp}</p>`;
+  else if(installDone) body=`<p class="sub" role="status" style="margin-top:6px;color:var(--ink)">${PW().done}</p>`;
+  else if(installEvt) body=`<p class="sub" style="margin-top:6px">${PW().p}</p><button class="big" data-act="install" style="width:100%;margin-top:10px">${PW().btn}</button>`;
+  else body=`<p class="sub" style="margin-top:6px">${PW().p}</p><p style="margin-top:8px;font-size:13.5px">${isIOS()?PW().ios:PW().other}</p>`;
+  return `<div class="card" id="install"><h2>${PW().t}</h2>${body}${swOk()?`<p class="sub" style="margin-top:8px;font-size:12.5px">${PW().off}</p>`:''}</div>`;
+}
 const TAB_OF = {place:'home',home:'home',nearby:'home',pharm:'home',guide:'home',noti:'home',start:'consult',chat:'consult',result:'consult',emergency:'home',book:'consult',done:'consult',ask:'consult',mine:'mine',more:'more',hos:'home'};
 function tabs4(){ const cur=TAB_OF[S.view]||'home'; const t=(id,ic,lab)=>`<button class="tab ${cur===id?'on':''}" data-tab="${id}">${ic}<span>${lab}</span></button>`; return `<nav class="tabs tabs4">${t('home',DI.home,N().tHome)}${t('consult',I.steth,N().tConsult)}${t('mine',DI.doc,N().tMine)}${t('more',DI.more,N().tMore)}</nav>`; }
 const basePt = () => (S.here==='me'&&S.me) ? S.me : (STN[S.here]||STN.sinchon);
@@ -1165,6 +1201,7 @@ function vMore(){
       <div class="set"><span>${N().setLoc}</span><button class="sw ${S.perm.loc?'on':''}" data-sw="loc" aria-label="${N().setLoc}" aria-pressed="${S.perm.loc}"></button></div>
       <div class="set"><span>${N().setNoti}</span><button class="sw ${S.perm.noti?'on':''}" data-sw="noti" aria-label="${N().setNoti}" aria-pressed="${S.perm.noti}"></button></div>
       <button class="rowlink" data-act="replay"><b style="font-weight:400;font-size:14.5px">${N().replay}</b><span></span>›</button></div>
+    ${installCard()}
     <div class="card" id="saved"><h2>${N().saveT}</h2><p class="sub" style="margin-top:6px">${storeOk?N().saveP:N().saveOff}</p>
       <p class="sub" style="margin-top:6px;font-size:12.5px;color:var(--ink)">${N().savedCnt(S.history.length,S.fav.length)}</p>
       ${S.clearMsg?`<p class="sub" role="status" style="margin-top:8px;color:var(--ink)">${N().clearDone}</p>`:''}
@@ -1428,6 +1465,7 @@ app.addEventListener('click',e=>{
   else if(d.quickbook){ const [hid,dp]=d.quickbook.split(':'); S.hosp=hid; S.dept=dp; S.mode='now'; S.time=null; S.day='today'; S.fromNear=S.view==='hos'?'hos':'nearby'; S.view='book'; }
   else if(d.act==='tkref'){ tickQueue(); }
   else if(d.act==='tkcancel'){ S.tk=null; S.ticket=null; }
+  else if(d.act==='install'){ const ev=installEvt; if(!ev) return; installEvt=null; try{ ev.prompt(); (ev.userChoice||Promise.resolve({})).then(c=>{ if(c&&c.outcome==='accepted') installDone=true; else installEvt=null; render(); }).catch(()=>render()); }catch(err){} }
   else if(d.act==='clearask'){ S.clearAsk=true; S.clearMsg=false; }
   else if(d.act==='clearno'){ S.clearAsk=false; }
   else if(d.act==='clearyes'){ clearSaved(); S.clearAsk=false; S.clearMsg=true; }

@@ -14,7 +14,7 @@ const SENT = {
   const browser = await chromium.launch();
   const problems = [];
   for (const lang of ['ko', 'en', 'fr']) {
-    const ctx = await browser.newContext({ locale: lang, viewport: { width: 390, height: 844 } });
+    const ctx = await browser.newContext({ locale: lang, viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); // the service worker is tested in run-pwa.js
     const page = await ctx.newPage();
     page.setDefaultTimeout(8000);
     page.on('pageerror', e => { if (!/oapi\.map\.naver\.com/.test(e.stack || '')) problems.push(`[${lang}] ${e.message}`); });
