@@ -414,9 +414,30 @@ const GX = () => GXT[S.lang];
 const fmtHM = v => String(Math.floor(v/100)).padStart(2,'0')+':'+String(v%100).padStart(2,'0');
 const seoulNow = () => { const d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'})); return {day:d.getDay(), hm:d.getHours()*100+d.getMinutes()}; };
 const typeLabel = h => RX().type[h.t]||h.t;
+const UPXT = {
+  ko:{sat:'토요일', sun:'일요일', until:t=>`진료 중 · ${t}까지`, before:t=>`진료 전 · 오늘 ${t} 시작`, ended:'오늘 진료 끝', tom:t=>`내일 ${t} 시작`, onDay:(d,t)=>`${d} ${t} 시작`, offWeek:'이번 주 진료 시간 없음',
+    altT:'지금은 진료 시간이 아니에요', altSub:d=>`지금 진료 중인 가까운 ${d}`, altNone:'근처에 지금 진료 중인 같은 과가 없어요.', altEr:'급하면 응급실 찾기', alt119:'숨쉬기 힘들거나, 가슴이 아프거나, 의식이 흐리면 바로 119에 전화하세요.',
+    rep:'병원 정보가 실제와 다른가요?', repSub:'GitHub에 알려 주시면 고칠게요 (GitHub 계정 필요)',
+    idT:'병원에 갈 때 신분증을 꼭 가져가세요', idMore:'외국인등록증·여권 실물 · 사진/복사본 안 됨 · 눌러서 자세히', idB:'건강보험으로 진료받으려면 병원에서 본인 확인을 해요.', idOk:'쓸 수 있는 신분증', idOkL:'외국인등록증 · 여권 · 국내거소신고증 · 영주증 · 주민등록증 · 운전면허증 · 모바일 신분증 · 건강보험증 · 모바일 건강보험증', idNo:'사진이나 복사본은 인정되지 않아요.', idEx:'확인하지 않아도 되는 경우', idExL:'19세 미만 · 응급환자 · 같은 병원에서 6개월 안에 확인받은 적이 있을 때', idMiss:'깜빡했다면 진료비를 먼저 모두 내고, 14일 안에 신분증을 들고 다시 가면 차액을 돌려받을 수 있어요. 문의: 국민건강보험공단 1577-1000', idSrc:'출처: 보건복지부·국민건강보험공단 요양기관 본인확인 강화 제도(2024년 5월 시행)'},
+  en:{sat:'Saturday', sun:'Sunday', until:t=>`Open · until ${t}`, before:t=>`Not open yet · opens ${t} today`, ended:'Closed for today', tom:t=>`Opens tomorrow ${t}`, onDay:(d,t)=>`Opens ${d} ${t}`, offWeek:'No hours listed this week',
+    altT:'This clinic is closed right now', altSub:d=>`${d} open now, nearby`, altNone:'No clinic of the same department is open nearby right now.', altEr:'Urgent? Find an emergency room', alt119:'If you have trouble breathing, chest pain, or feel faint, call 119 now.',
+    rep:'Is this clinic’s information wrong?', repSub:'Tell us on GitHub and we will fix it (GitHub account needed)',
+    idT:'Bring your ID to the clinic', idMore:'Original residence card or passport · no photos or copies · tap for details', idB:'To be treated with national health insurance, clinics must check who you are.', idOk:'Accepted ID', idOkL:'Alien registration card · Passport · Domestic residence report card · Permanent residence card · Korean ID card · Driver’s licence · Mobile ID · Health insurance card (paper or mobile)', idNo:'Photos or copies are not accepted.', idEx:'No check needed', idExL:'Under 19 · Emergency patients · Already checked at the same clinic within 6 months', idMiss:'Forgot it? Pay the full fee first, then go back with your ID within 14 days to get the difference refunded. Questions: NHIS 1577-1000 (interpreter: 1330)', idSrc:'Source: Ministry of Health and Welfare / NHIS identity-check rule for clinics (since May 2024)'},
+  fr:{sat:'Samedi', sun:'Dimanche', until:t=>`Ouvert · jusqu’à ${t}`, before:t=>`Pas encore ouvert · ouvre à ${t}`, ended:'Fermé pour aujourd’hui', tom:t=>`Ouvre demain à ${t}`, onDay:(d,t)=>`Ouvre ${d} à ${t}`, offWeek:'Aucun horaire cette semaine',
+    altT:'Cet établissement est fermé en ce moment', altSub:d=>`${d} ouverts maintenant, à proximité`, altNone:'Aucun établissement de cette spécialité n’est ouvert à proximité.', altEr:'Urgent ? Trouver les urgences', alt119:'En cas de difficulté à respirer, de douleur thoracique ou de malaise, appelez le 119.',
+    rep:'Ces informations sont-elles fausses ?', repSub:'Signalez-le sur GitHub et nous corrigerons (compte GitHub requis)',
+    idT:'Apportez une pièce d’identité', idMore:'Carte de résident ou passeport original · pas de photo ni copie · détails', idB:'Pour être soigné avec l’assurance maladie, l’établissement doit vérifier votre identité.', idOk:'Pièces acceptées', idOkL:'Carte de résident étranger · Passeport · Carte de résidence (Coréens de l’étranger) · Carte de résident permanent · Carte d’identité coréenne · Permis de conduire · Identité mobile · Carte d’assurance maladie (papier ou mobile)', idNo:'Les photos ou copies ne sont pas acceptées.', idEx:'Pas de vérification', idExL:'Moins de 19 ans · Urgence · Déjà vérifié dans le même établissement depuis moins de 6 mois', idMiss:'Oubliée ? Payez d’abord le tarif plein, puis revenez avec votre pièce dans les 14 jours pour être remboursé de la différence. Questions : NHIS 1577-1000 (interprète : 1330)', idSrc:'Source : ministère de la Santé / NHIS, vérification d’identité dans les établissements (depuis mai 2024)'}};
+const UPX = () => UPXT[S.lang];
+function nextOpen(h){
+  const now=seoulNow(), t=h.hrs&&h.hrs[now.day];
+  if(t&&now.hm>=t[0]&&now.hm<t[1]) return {open:true, text:UPX().until(fmtHM(t[1]))};
+  if(t&&now.hm<t[0]) return {open:false, text:UPX().before(fmtHM(t[0]))};
+  for(let k=1;k<=7;k++){ const d=(now.day+k)%7, v=h.hrs&&h.hrs[d]; if(v) return {open:false, text:k===1?UPX().tom(fmtHM(v[0])):UPX().onDay(RX().days[d],fmtHM(v[0]))}; }
+  return {open:false, text:UPX().offWeek};
+}
 function openTag(h){
   if(h.real && !h.hrsKnown) return `<span style="color:var(--sub);font-weight:500">${RX().noHrs}</span>`;
-  if(h.real) return h.open?`<span style="color:#1A7F4B;font-weight:700">${RX().open(h.close)}</span>`:`<span style="color:var(--sub);font-weight:700">${RX().closed}</span>`;
+  if(h.real){ const o=nextOpen(h); return `<span style="color:${o.open?'#1A7F4B':'var(--sub)'};font-weight:700">${esc(o.text)}</span>`; }
   return `<span style="color:${h.open?'#1A7F4B':'var(--sub)'};font-weight:700">${h.open?CX().open(h.close):CX().closed}</span>`;
 }
 function hoursTable(h){
@@ -438,7 +459,7 @@ if(window.REAL){
     H.push({real:true, id:o.id, ko:o.n, en:o.n, t:o.t, lv:o.lv, depts:o.d, st:o.st, exit:o.exit, walk:o.walk, lat:o.lat, lng:o.lng, ...px(o.lat,o.lng),
       addr:o.addr, tel:o.tel, doc:o.doc, hrs:o.h, hrsKnown:known, lunch:o.lunch, er:o.er,
       open: known ? !!(t && now.hm>=t[0] && now.hm<t[1]) : true, close: t?fmtHM(t[1]):'',
-      night:[1,2,3,4,5].some(i=>o.h[i]&&o.h[i][1]>=1900), weekend:!!(o.h[0]||o.h[6]),
+      night:[1,2,3,4,5].some(i=>o.h[i]&&o.h[i][1]>=1900), weekend:!!(o.h[0]||o.h[6]), sat:!!o.h[6], sun:!!o.h[0],
       wait:10+hsh%30, rate:0, rev:0, langs:[],
       floor:{ko:fl.startsWith('지하')?fl+'층':fl+'층',en:fl.startsWith('지하')?'B'+fl.replace('지하',''):fl+'F',fr:fl.startsWith('지하')?'sous-sol '+fl.replace('지하',''):(fl==='1'?'rez-de-chaussée':fl+'e étage')},
       room:{ko:'접수처',en:'the reception desk',fr:'l’accueil'},
@@ -463,7 +484,7 @@ function toH(o){
   const fl=o.fl||'1', h={real:true, id:o.id, ko:o.n, en:o.n, t:o.t, lv:o.lv, depts:o.d, st:o.st, exit:o.exit, walk:o.walk, lat:o.lat, lng:o.lng, x:0, y:0,
     addr:o.addr, tel:o.tel, doc:o.doc, hrs:hr, hrsKnown:known, lunch:o.lunch, er:o.er,
     open: known ? !!(t && now.hm>=t[0] && now.hm<t[1]) : true, close: t?fmtHM(t[1]):'',
-    night:[1,2,3,4,5].some(i=>hr[i]&&hr[i][1]>=1900), weekend:!!(hr[0]||hr[6]), wait:10+hsh%30, rate:0, rev:0, langs:[],
+    night:[1,2,3,4,5].some(i=>hr[i]&&hr[i][1]>=1900), weekend:!!(hr[0]||hr[6]), sat:!!hr[6], sun:!!hr[0], wait:10+hsh%30, rate:0, rev:0, langs:[],
     floor:{ko:fl+'층',en:fl.startsWith('지하')?'B'+fl.replace('지하',''):fl+'F',fr:fl.startsWith('지하')?'sous-sol '+fl.replace('지하',''):(fl==='1'?'rez-de-chaussée':fl+'e étage')},
     room:{ko:'접수처',en:'the reception desk',fr:'l’accueil'}, spec:{}};
   ['ko','en','fr'].forEach(l=>{ h.spec[l]=RXT[l].spec(h.depts.slice(0,3).map(d=>(DEPT[d]||DEPT.im)[l]).join(l==='ko'?'·':', '), h.doc); });
@@ -547,7 +568,7 @@ const Q = [
 
 // ===== State =====
 const nav = (navigator.language||'en').toLowerCase();
-const S = {lang: nav.startsWith('ko')?'ko':nav.startsWith('fr')?'fr':'en', onb:'splash', slide:0, here:'sinchon', perm:{loc:false,noti:false}, notis:[], fav:[], tk:null, qs:'', seg:1, banner:0, guide:null, showN:8, showN2:20, view:'home', draft:'', text:'', msgs:[], q:0, ans:{}, chatInput:'', top3:[], dept:null, level:1, recLevel:1, lvWhy:'mild', langOnly:true, sort:'rec', f:{open:false,night:false,weekend:false,er:false}, mode:'now', ticket:null, hosp:null, routeFor:null, showDeid:{}, day:'today', time:null, history:[], flag:null, profiles:[], who:'', famName:'', famAge:null};
+const S = {lang: nav.startsWith('ko')?'ko':nav.startsWith('fr')?'fr':'en', onb:'splash', slide:0, here:'sinchon', perm:{loc:false,noti:false}, notis:[], fav:[], tk:null, qs:'', seg:1, banner:0, guide:null, showN:8, showN2:20, view:'home', draft:'', text:'', msgs:[], q:0, ans:{}, chatInput:'', top3:[], dept:null, level:1, recLevel:1, lvWhy:'mild', langOnly:true, sort:'rec', f:{open:false,night:false,weekend:false,sat:false,sun:false,er:false}, mode:'now', ticket:null, hosp:null, routeFor:null, showDeid:{}, day:'today', time:null, history:[], flag:null, profiles:[], who:'', famName:'', famAge:null};
 // ===== Saved on this device: consultation history, saved clinics, check-in (localStorage) =====
 // Each saved clinic / check-in keeps a small copy of the HIRA record, so it still shows after a reload
 // even when its district file is not loaded (e.g. the base point is now elsewhere in Seoul).
@@ -1078,7 +1099,7 @@ const QDEPT=[ // longer words first so "소아청소년과" wins over "소아"; 
   ['이비인후과','ent'],['이비인후','ent'],['ent','ent'],['orl','ent'],['호흡기내과','resp'],['호흡기','resp'],['pulmonology','resp'],['pneumologie','resp'],['소화기내과','gi'],['소화기','gi'],['gastro','gi'],
   ['정형외과','ortho'],['정형','ortho'],['orthopedic','ortho'],['orthopédie','ortho'],['피부과','derm'],['피부','derm'],['dermatolog','derm'],['비뇨의학과','uro'],['비뇨기과','uro'],['비뇨','uro'],['urolog','uro'],
   ['안과','eye'],['ophthalmolog','eye'],['ophtalmolog','eye'],['eye','eye'],['신경과','neuro'],['neurolog','neuro'],['내과','im'],['internal medicine','im'],['médecine interne','im'],['외과','surg'],['surgery','surg'],['chirurgie','surg']];
-const QFILT=[['야간','night'],['밤','night'],['night','night'],['late','night'],['soir','night'],['nuit','night'],['nocturne','night'],['주말','weekend'],['토요일','weekend'],['일요일','weekend'],['weekend','weekend'],['week-end','weekend'],['samedi','weekend'],['dimanche','weekend'],
+const QFILT=[['야간','night'],['밤','night'],['night','night'],['late','night'],['soir','night'],['nuit','night'],['nocturne','night'],['주말','weekend'],['토요일','sat'],['일요일','sun'],['saturday','sat'],['sunday','sun'],['weekend','weekend'],['week-end','weekend'],['samedi','sat'],['dimanche','sun'],
   ['응급','er'],['emergency','er'],['urgence','er'],['지금','open'],['진료 중','open'],['open now','open'],['open','open'],['ouvert','open']];
 const QSTOP=new Set(['진료하는','진료','하는','병원','의원','병원을','의원을','찾기','찾아','찾아줘','근처','가까운','추천','좋은','잘하는','곳','데','hospital','clinic','near','me','the','a','an','for','at','in','hôpital','clinique','près','de','du','la','le','les','un','une','des']);
 function parseQ(q){
@@ -1096,13 +1117,13 @@ function vNearby2(){
   if(pq&&pq.rest){ const words=pq.rest.split(/\s+/).filter(w=>w.length>1);
     const hit=list.filter(h=>words.some(w=>h.ko.toLowerCase().includes(w)||h.en.toLowerCase().includes(w)));
     if(hit.length) list=hit; }
-  ['open','night','weekend','er'].forEach(f=>{ if(S.f[f]) list=list.filter(h=>h[f]); });
+  ['open','night','weekend','sat','sun','er'].forEach(f=>{ if(S.f[f]) list=list.filter(h=>h[f]); });
   let farOnly=false; { const near=list.filter(h=>distTo(h)<=40); if(near.length) list=near; else if(list.length) farOnly=true; }
   const fit=h=> d==='all'?0:(h.depts[0]===d?0:(h.depts.indexOf(d)<3?6:14));
   list=list.sort((a,c)=>(a.open?0:50)+distTo(a)+fit(a)-((c.open?0:50)+distTo(c)+fit(c)));
   return `${head(q?esc(N().searchRes(S.qs.trim())):T().nearTitle,true)}<div class="body">
     <div class="chips" style="flex-wrap:nowrap;overflow-x:auto">${['all','im','ent','gi','ortho','derm','uro','eye','peds','neuro','surg'].map(x=>`<button class="chip ${d===x?'on':''}" data-near="${x}" style="flex:none">${x==='all'?N().all:esc(L(DEPT[x]))}</button>`).join('')}</div>
-    <div class="chips">${[['open','fOpen'],['night','fNight'],['weekend','fWeekend'],['er','fEr']].map(([k,lab])=>`<button class="chip ${S.f[k]?'on':''}" data-filt="${k}" aria-pressed="${S.f[k]}">${X()[lab]}</button>`).join('')}</div>
+    <div class="chips">${[['open',X().fOpen],['night',X().fNight],['sat',UPX().sat],['sun',UPX().sun],['er',X().fEr]].concat(S.f.weekend?[['weekend',X().fWeekend]]:[]).map(([k,lab])=>`<button class="chip ${S.f[k]?'on':''}" data-filt="${k}" aria-pressed="${S.f[k]}">${lab}</button>`).join('')}</div>
     ${mapView(list)}
     <div class="sechead"><span class="sub">${RX().count(list.length)} · ${S.here==='me'?GX().meNear:esc(N().near(stName(S.here)))}</span><button data-act="loc">${PX().title} ›</button></div>
     ${d!=='all'?parentNote(d):''}
@@ -1212,6 +1233,20 @@ function drawNaverMini(){
   new naver.maps.Marker({map, position:new naver.maps.LatLng(h.lat,h.lng), icon:{content:`<div style="transform:translate(-50%,-100%);background:#000091;color:#fff;border-radius:999px;padding:4px 9px;font:500 11px 'Noto Sans KR';white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.2)">${esc(nm(h))}</div>`}});
   if(S.here==='me'&&S.me) new naver.maps.Marker({map, position:new naver.maps.LatLng(S.me.lat,S.me.lng), icon:{content:`<div style="transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;background:#E1000F;border:3px solid #fff"></div>`}});
 }
+function altCard(h){
+  if(!h.real||!h.hrsKnown||h.open) return '';
+  const dept=h.depts.includes(S.dept)?S.dept:h.depts[0];
+  const alts=H.filter(x=>x.id!==h.id&&x.open&&x.hrsKnown&&hasDept(x,dept)).sort((a,c)=>distTo(a)-distTo(c)).slice(0,3);
+  return `<section class="card" style="border-color:var(--accent)"><h2>${UPX().altT}</h2>
+    ${alts.length?`<p class="sub" style="font-size:13px;margin:4px 0 8px">${esc(UPX().altSub(L(DEPT[dept]||DEPT.im)))}</p>`:''}
+    ${alts.length?alts.map(x=>`<button class="rowlink" data-open="${x.id}" style="width:100%"><b>${esc(nm(x))}</b><span>${esc(nextOpen(x).text)} · ${N().walkMin(distTo(x))}</span>›</button>`).join(''):`<p class="sub">${UPX().altNone}</p>`}
+    <button class="rowlink" data-act="er" style="color:var(--red);width:100%"><b>${UPX().altEr}</b>›</button>
+    <p class="sub" style="font-size:12px;margin-top:6px">${UPX().alt119}</p></section>`;
+}
+function repLink(h){
+  const t=encodeURIComponent(`[병원 정보 제보] ${h.ko} (${h.id})`), b=encodeURIComponent(`병원: ${h.ko}\nID: ${h.id}\n주소: ${h.addr||''}\n\n무엇이 다른가요? (예: 진료 시간, 전화번호, 휴진)\n\n`);
+  return `<a class="rowlink" href="https://github.com/ten-infosec/parcours-de-soins/issues/new?title=${t}&body=${b}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;width:100%"><b>${UPX().rep}</b><span>${UPX().repSub}</span>↗</a>`;
+}
 function vHos(){
   const h=H.find(x=>x.id===S.hosp);
   if(!h) return `${head(HD().title,true)}<div class="body"><p class="sub">${RX().none}</p></div>${tabs4()}`;
@@ -1229,6 +1264,7 @@ function vHos(){
       ${h.open?`<button class="hact" data-quickbook="${h.id}:${dept}">${DI.doc}<span>${X().modeNow}</span></button>`:''}
     </div>
     ${!h.tel?`<p class="sub" style="font-size:12px;margin-top:-6px">${HD().noTel}</p>`:''}
+    ${altCard(h)}
     <section class="card"><h2>${HD().hours}</h2>${weekTable(h)}</section>
     <section class="card"><h2>${HD().depts}</h2><div class="chips" style="margin-top:8px">${h.depts.filter(x=>DEPT[x]).map(x=>`<span class="chip" style="cursor:default;min-height:0;padding:6px 12px${x===dept&&S.dept===x?';border-color:var(--accent);color:var(--accent)':''}">${esc(L(DEPT[x]))}</span>`).join('')}</div>
       <p style="margin-top:12px;font-size:14px"><b>${HD().doctors}</b> · ${h.doc?HD().docN(h.doc):HD().docUnk}</p></section>
@@ -1242,6 +1278,7 @@ function vHos(){
       ${routeListBody(h)}
     </section>
     <div class="note">${I.shield}<span>${RX().langNote}</span></div>
+    ${h.real?repLink(h):''}
     <p class="foot">${HD().src}</p>
   </div>${tabs4()}`;
 }
@@ -1498,6 +1535,11 @@ function vEmergency(){
     <p class="sub">${T().emFoot}</p>
   </div>${tabs4()}${S.bigLoc?bigLocOverlay():''}`;
 }
+function idCard(){ const u=UPX(); return `<details class="card" style="border-color:var(--accent)"><summary style="font-weight:700;cursor:pointer">${u.idT}<span class="sub" style="display:block;font-weight:400;font-size:12.5px;margin-top:2px">${u.idMore}</span></summary>
+  <p style="font-size:13.5px;margin:8px 0">${u.idB}</p>
+  <p style="font-size:13px;margin:6px 0 2px"><b>${u.idOk}</b></p><p class="sub" style="font-size:12.5px">${u.idOkL}</p><p class="sub" style="font-size:12.5px;color:var(--red)">${u.idNo}</p>
+  <p style="font-size:13px;margin:8px 0 2px"><b>${u.idEx}</b></p><p class="sub" style="font-size:12.5px">${u.idExL}</p>
+  <p class="sub" style="font-size:12.5px;margin-top:8px">${u.idMiss}</p><p class="sub" style="font-size:11px;margin-top:6px">${u.idSrc}</p></details>`; }
 function vBook(){
   const h=H.find(x=>x.id===S.hosp);
   const taken={today:['09:30','11:00','14:00'],tomorrow:['10:00','15:30']};
@@ -1506,6 +1548,7 @@ function vBook(){
   return `${head(T().bookTitle,true)}
   <div class="body">
     <h1 style="font-size:21px">${esc(nm(h))}${romLine(h.ko)}</h1>
+    ${idCard()}
     <div class="levels" style="grid-template-columns:1fr 1fr">${['now','time'].map(m=>`<button class="lv ${S.mode===m?'on':''}" data-mode="${m}"><b>${X()[m==='now'?'modeNow':'modeTime']}</b>${m==='now'?X().queue(queueOf(h)):esc(L(DEPT[S.dept]))}</button>`).join('')}</div>
     ${S.mode==='now'?`<div class="card"><p style="font-size:14px;line-height:1.7">${esc(X().nowInfo(queueOf(h),h.wait))}</p></div>`:`
     <p class="sub">${esc(L(DEPT[S.dept]))} · ${esc(T().pickTime(dl))}</p>
@@ -1617,7 +1660,7 @@ app.addEventListener('input',e=>{
   if(e.target.id==='q') S.qs=e.target.value;
   if(e.target.id==='pq'){ S.pq=e.target.value; const box=document.getElementById('pres'); if(box) box.innerHTML=placeResults(); }
 });
-app.addEventListener('keydown',e=>{ if(e.target.id==='famname'&&e.key==='Enter'){ e.preventDefault(); if(famReady()){ famSave(); render(); } return; } if(e.target.id==='q'&&e.key==='Enter'&&S.qs.trim()){ S.dept='all'; S.f={open:false,night:false,weekend:false,er:false}; S._pq=null; S.hosp=null; S.view='nearby'; render(); return; } if(e.target.id==='chatin'&&e.key==='Enter'&&S.chatInput.trim()){ answer(null,S.chatInput.trim()); S.chatInput=''; render(); } });
+app.addEventListener('keydown',e=>{ if(e.target.id==='famname'&&e.key==='Enter'){ e.preventDefault(); if(famReady()){ famSave(); render(); } return; } if(e.target.id==='q'&&e.key==='Enter'&&S.qs.trim()){ S.dept='all'; S.f={open:false,night:false,weekend:false,sat:false,sun:false,er:false}; S._pq=null; S.hosp=null; S.view='nearby'; render(); return; } if(e.target.id==='chatin'&&e.key==='Enter'&&S.chatInput.trim()){ answer(null,S.chatInput.trim()); S.chatInput=''; render(); } });
 function flash(btn,msg){ const o=btn.textContent; btn.textContent=msg; btn.disabled=true; setTimeout(()=>{btn.textContent=o;btn.disabled=false;},1600); }
 app.addEventListener('click',e=>{
   const b=e.target.closest('button,a'); if(!b) return; const d=b.dataset;
@@ -1673,7 +1716,7 @@ app.addEventListener('click',e=>{
   else if(d.act==='showmore'){ S.showN+=8; }
   else if(d.act==='showmore2'){ S.showN2+=20; }
   else if(d.filt){ S.f[d.filt]=!S.f[d.filt]; }
-  else if(d.quick){ S.f={open:false,night:false,weekend:false,er:false}; S.f[d.quick]=true; S.dept='all'; S.qs=''; S.hosp=null; S.view='nearby'; }
+  else if(d.quick){ S.f={open:false,night:false,weekend:false,sat:false,sun:false,er:false}; S.f[d.quick]=true; S.dept='all'; S.qs=''; S.hosp=null; S.view='nearby'; }
   else if(d.mode){ S.mode=d.mode; }
   else if(d.sort){ S.sort=d.sort; }
   else if(d.pin){ S.hosp=d.pin; }
