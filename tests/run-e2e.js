@@ -22,7 +22,7 @@ const SENT = {
     const shot = async name => { if (shots) await page.screenshot({ path: `${shots}/${lang}-${name}.png` }); };
     await page.goto(url, { waitUntil: 'domcontentloaded' });
     await step('onboarding', async () => {
-      if (await page.$('.splash')) await page.click('.splash'); // the splash auto-advances after 2.2 s
+      if (await page.$('.splash')) await page.click('.splash', { timeout: 1500 }).catch(() => {}); // the splash auto-advances after 2.2 s, so it may be gone already
       await page.click(`[data-olang="${lang}"]`);
       for (let i = 0; i < 6 && !(await page.$('[data-perm]')); i++) await page.click('[data-onb]');
       await page.click('[data-perm="loc:off"]');
@@ -47,10 +47,11 @@ const SENT = {
     };
     await step('consultation', async () => {
       await consult(SENT[lang].ok);
+      // render() replaces #app, so answer through locators (resolved at click time) instead of element handles
       for (let i = 0; i < 12 && !(await page.$('[data-dept]')); i++) {
-        const btn = (await page.$('[data-ans="no"]')) || (await page.$('[data-ans]'));
-        if (!btn) break;
-        await btn.click();
+        const sel = (await page.$('[data-ans="no"]')) ? '[data-ans="no"]' : '[data-ans]';
+        if (!(await page.$(sel))) break;
+        await page.locator(sel).first().click({ timeout: 3000 }).catch(() => page.waitForTimeout(300));
       }
       await page.waitForSelector('[data-dept]', { timeout: 5000 });
       await shot('result');
