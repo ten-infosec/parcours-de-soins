@@ -179,6 +179,21 @@ ol.route .n{width:22px;height:22px;border-radius:50%;background:var(--accent);co
 .splash small{color:var(--sub);font-size:12px}
 @keyframes sfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .body>*{flex-shrink:0}
+.wk{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+.wk th,.wk td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);font-weight:400}
+.wk th{width:40%;color:var(--sub)}
+.wk tr.on th,.wk tr.on td{background:var(--accentBg);color:var(--accent);font-weight:700}
+.wk .tday{font-size:11px;background:var(--accent);color:#fff;border-radius:999px;padding:1px 7px;margin-left:4px;font-weight:500}
+.wk .off{color:var(--sub)}
+.hos h1{font-size:19px;line-height:1.35;word-break:keep-all}
+.hos h2{font-size:15px}
+.hhead{display:flex;gap:12px;align-items:flex-start}
+.hhead .thumb{width:60px;height:60px;border-radius:12px;overflow:hidden;flex:none}
+.hhead .heart{flex:none}
+.hacts{display:flex;gap:8px}
+.hact{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--accent);font-size:13px;font-weight:500;text-decoration:none;cursor:pointer;font-family:inherit}
+.hact.dis{color:#A3A39E;cursor:default}
+.txtbtn{background:none;border:none;color:var(--accent);font:inherit;font-size:13px;font-weight:500;padding:0;min-height:44px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -566,7 +581,7 @@ function hosCard(h,i,showWhy){
     <div class="meta">${lines(h.st)}<span>${esc(T().stn(stName(h.st)))} ${T().exit(h.exit)} · ${T().walk(h.walk)}</span></div>
     <div class="meta">${openTag(h)}${h.night?`<span class="tag">${X().fNight}</span>`:''}${h.weekend?`<span class="tag">${X().fWeekend}</span>`:''}${h.er?`<span class="tag" style="color:var(--red)">${X().fEr}</span>`:''}</div>
     ${showWhy?`<p class="why">${esc(reasonText(h))}</p>`:`<span class="sub">${esc(L(h.spec))}</span>`}
-    ${showWhy?`<div class="links">${h.tel?`<a href="tel:${h.tel}" style="color:var(--accent);font-weight:500;padding:6px 0;text-decoration:none">${T().call}</a>`:''}<button data-route="${h.id}">${T().route}</button>${h.open?`<button data-book="${h.id}">${T().book}</button>`:''}</div>`:''}
+    ${showWhy?`<div class="links">${h.tel?`<a href="tel:${h.tel}" style="color:var(--accent);font-weight:500;padding:6px 0;text-decoration:none">${T().call}</a>`:''}<button data-open="${h.id}">${HD().detail}</button><button data-route="${h.id}">${T().route}</button>${h.open?`<button data-book="${h.id}">${T().book}</button>`:''}</div>`:''}
     ${S.routeFor===h.id?routeList(h):''}
   </div>`;
 }
@@ -787,7 +802,7 @@ const NX = {
  }
 };
 const N = () => NX[S.lang];
-const TAB_OF = {place:'home',home:'home',nearby:'home',pharm:'home',guide:'home',noti:'home',start:'consult',chat:'consult',result:'consult',emergency:'home',book:'consult',done:'consult',ask:'consult',mine:'mine',more:'more'};
+const TAB_OF = {place:'home',home:'home',nearby:'home',pharm:'home',guide:'home',noti:'home',start:'consult',chat:'consult',result:'consult',emergency:'home',book:'consult',done:'consult',ask:'consult',mine:'mine',more:'more',hos:'home'};
 function tabs4(){ const cur=TAB_OF[S.view]||'home'; const t=(id,ic,lab)=>`<button class="tab ${cur===id?'on':''}" data-tab="${id}">${ic}<span>${lab}</span></button>`; return `<nav class="tabs tabs4">${t('home',DI.home,N().tHome)}${t('consult',I.steth,N().tConsult)}${t('mine',DI.doc,N().tMine)}${t('more',DI.more,N().tMore)}</nav>`; }
 const basePt = () => (S.here==='me'&&S.me) ? S.me : (STN[S.here]||STN.sinchon);
 const distTo = h => { const b=basePt(); return (h.lat&&b.lat) ? Math.max(1,Math.round(metersBetween(h.lat,h.lng,b.lat,b.lng)/75)) : h.walk + (h.st===S.here?0:8); };
@@ -881,8 +896,76 @@ function hosDetail(h){
     ${h.real?`<span class="sub" style="font-size:12.5px">${esc(h.addr)}${h.tel?` · ${esc(h.tel)}`:''}</span>${hoursTable(h)}`:`<div class="meta">${h.langs.map(l=>`<span class="lang ${l===S.lang?'me':''}">${LANGTAG[l]}</span>`).join('')}</div>`}
     <div class="meta">${lines(h.st)}<span>${esc(T().stn(stName(h.st)))} ${T().exit(h.exit)} · ${T().walk(h.walk)}</span></div>
     <div class="meta">${openTag(h)}${h.open&&!h.real?`<span class="tag blue">${X().queue(queueOf(h))} · ~${h.wait}′</span>`:''}</div>
-    <div class="links">${h.tel?`<a href="tel:${h.tel}" style="color:var(--accent);font-weight:500;padding:6px 0;text-decoration:none">${T().call}</a>`:''}<button data-route="${h.id}">${T().route}</button>${h.open?`<button data-quickbook="${h.id}:${dept}">${X().modeNow}</button>`:''}</div>
+    <div class="links">${h.tel?`<a href="tel:${h.tel}" style="color:var(--accent);font-weight:500;padding:6px 0;text-decoration:none">${T().call}</a>`:''}<button data-open="${h.id}">${HD().detail}</button><button data-route="${h.id}">${T().route}</button>${h.open?`<button data-quickbook="${h.id}:${dept}">${X().modeNow}</button>`:''}</div>
     ${S.routeFor===h.id?routeList(h):''}</div>`;
+}
+// ===== Hospital detail screen (own view) =====
+const HDT = {
+  ko:{title:'병원 정보', detail:'자세히 보기', hours:'진료시간', today:'오늘', lunch:'점심시간', noLunch:'점심시간 정보 없음', depts:'진료과', doctors:'의사 수', docN:n=>`${n}명`, docUnk:'정보 없음', addr:'주소', loc:'위치', subway:'지하철로 가기', call:'전화하기', noTel:'전화번호가 공공데이터에 없어요', copy:'주소 복사', copied:'복사했어요', hrsNote:'공휴일이나 사정에 따라 바뀔 수 있어요. 가기 전에 전화로 확인하세요.', noHrsNote:'이 병원은 진료시간이 공공데이터에 없어요. 가기 전에 전화로 확인하세요.', distance:m=>`기준 위치에서 걸어서 약 ${m}분`, src:'이름, 주소, 전화, 진료과, 의사 수, 진료시간: 건강보험심사평가원 공공데이터 (2026년 9월). 평점, 사용 언어, 대기 시간은 공공데이터에 없어 보여 주지 않아요.'},
+  en:{title:'Clinic details', detail:'See details', hours:'Opening hours', today:'Today', lunch:'Lunch break', noLunch:'Lunch break not listed', depts:'Departments', doctors:'Doctors', docN:n=>`${n}`, docUnk:'Not listed', addr:'Address', loc:'Location', subway:'By subway', call:'Call', noTel:'No phone number in the public data', copy:'Copy address', copied:'Copied', hrsNote:'Hours can change on public holidays. Call before you go.', noHrsNote:'Opening hours for this clinic are not in the public data. Call before you go.', distance:m=>`About ${m} min on foot from your base point`, src:'Name, address, phone, departments, doctor count and hours: HIRA public data (Sept 2026). Ratings, languages and waiting times are not in the public data, so they are not shown.'},
+  fr:{title:'Fiche de l’établissement', detail:'Voir la fiche', hours:'Horaires', today:'Aujourd’hui', lunch:'Pause déjeuner', noLunch:'Pause déjeuner non indiquée', depts:'Spécialités', doctors:'Médecins', docN:n=>`${n}`, docUnk:'Non indiqué', addr:'Adresse', loc:'Emplacement', subway:'En métro', call:'Appeler', noTel:'Pas de numéro dans les données publiques', copy:'Copier l’adresse', copied:'Copié', hrsNote:'Les horaires peuvent changer les jours fériés. Appelez avant de venir.', noHrsNote:'Les horaires de cet établissement ne figurent pas dans les données publiques. Appelez avant de venir.', distance:m=>`Environ ${m} min à pied du point de départ`, src:'Nom, adresse, téléphone, spécialités, nombre de médecins et horaires : données publiques HIRA (sept. 2026). Notes, langues et attente ne figurent pas dans ces données et ne sont pas affichées.'}
+};
+const HD = () => HDT[S.lang];
+function weekTable(h){
+  if(!h.hrsKnown) return `<p class="sub" style="font-size:13px">${HD().noHrsNote}</p>`;
+  const now=seoulNow().day;
+  return `<table class="wk"><tbody>${[1,2,3,4,5,6,0].map(i=>{ const on=i===now, v=h.hrs[i];
+    return `<tr class="${on?'on':''}"><th scope="row">${RX().days[i]}${on?` <span class="tday">${HD().today}</span>`:''}</th><td>${v?fmtHM(v[0])+' – '+fmtHM(v[1]):`<span class="off">${RX().off}</span>`}</td></tr>`; }).join('')}</tbody></table>
+    <p class="sub" style="font-size:12.5px"><b style="color:var(--ink)">${HD().lunch}</b> · ${h.lunch?esc(S.lang==='ko'?h.lunch:h.lunch.replace(/(\d{1,2})시\s*(\d{2})분/g,(m,a,b)=>a.padStart(2,'0')+':'+b).replace(/\s*~\s*/g,' – ')):HD().noLunch}</p>
+    <p class="sub" style="font-size:11.5px">${HD().hrsNote}</p>`;
+}
+function miniMap(h){
+  if(naverReady) return `<div class="map" id="nmini" style="height:170px" aria-label="NAVER map"></div>`;
+  const dla=.0032, dlo=.0042, a0=h.lat-dla, a1=h.lat+dla, o0=h.lng-dlo, o1=h.lng+dlo;
+  const P=(lat,lng)=>[+(100*(lng-o0)/(o1-o0)).toFixed(2), +(100*(a1-lat)/(a1-a0)).toFixed(2)];
+  const sts=Object.entries(STN).filter(([k,st])=>st.lat&&st.lat>a0&&st.lat<a1&&st.lng>o0&&st.lng<o1);
+  const b=basePt(); const me=S.here==='me'&&S.me&&S.me.lat>a0&&S.me.lat<a1&&S.me.lng>o0&&S.me.lng<o1;
+  return `<div class="map" style="height:170px" role="img" aria-label="${esc(HD().loc+': '+nm(h))}">
+    ${sts.map(([k,st])=>{ const [x,y]=P(st.lat,st.lng); return `<span class="stn" style="left:${x}%;top:${y}%"><i style="background:${LINE[st.lines[0]].c}"></i>${esc(stName(k))}</span>`; }).join('')}
+    ${me?(()=>{const [x,y]=P(S.me.lat,S.me.lng); return `<span style="position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:#E1000F;border:3px solid #fff"></span>`;})():''}
+    <span class="pin on" style="left:50%;top:50%;cursor:default">${esc(nm(h))}</span>
+    <span class="sub" style="position:absolute;right:8px;bottom:6px;font-size:10px">${RX().mapNote}</span>
+  </div>`;
+}
+function drawNaverMini(){
+  const el=document.getElementById('nmini'); if(!el||!naverReady) return;
+  const h=H.find(x=>x.id===S.hosp); if(!h) return;
+  const map=new naver.maps.Map(el,{center:new naver.maps.LatLng(h.lat,h.lng), zoom:17, scaleControl:false, mapDataControl:false, zoomControl:false, logoControlOptions:{position:naver.maps.Position.BOTTOM_LEFT}});
+  new naver.maps.Marker({map, position:new naver.maps.LatLng(h.lat,h.lng), icon:{content:`<div style="transform:translate(-50%,-100%);background:#000091;color:#fff;border-radius:999px;padding:4px 9px;font:500 11px 'Noto Sans KR';white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.2)">${esc(nm(h))}</div>`}});
+  if(S.here==='me'&&S.me) new naver.maps.Marker({map, position:new naver.maps.LatLng(S.me.lat,S.me.lng), icon:{content:`<div style="transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;background:#E1000F;border:3px solid #fff"></div>`}});
+}
+function vHos(){
+  const h=H.find(x=>x.id===S.hosp);
+  if(!h) return `${head(HD().title,true)}<div class="body"><p class="sub">${RX().none}</p></div>${tabs4()}`;
+  const dept = h.depts.includes(S.dept)?S.dept:h.depts[0];
+  const fav=S.fav.includes(h.id);
+  return `${head(HD().title,true)}<div class="body hos">
+    <div class="hhead"><div class="thumb">${facade(nm(h), h.lv>1?'big':'')}</div><div style="flex:1;min-width:0">
+      <h1>${esc(nm(h))}</h1>
+      <div class="meta"><span class="tag">${esc(typeLabel(h))}</span><span class="tag">${esc(L(LV[h.lv])[0])}</span>${h.er?`<span class="tag" style="color:var(--red)">${X().fEr}</span>`:''}</div>
+      <div class="meta" style="margin-top:4px">${openTag(h)}</div></div>
+      <button class="heart ${fav?'on':''}" data-fav="${h.id}" aria-label="♥" aria-pressed="${fav}">${fav?DI.heartF:DI.heart}</button></div>
+    <div class="hacts">
+      ${h.tel?`<a class="hact" href="tel:${esc(h.tel)}">${sv('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',22)}<span>${HD().call}</span></a>`:`<span class="hact dis" aria-disabled="true">${sv('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',22)}<span>${HD().call}</span></span>`}
+      <button class="hact" data-nroute="${h.id}" style="color:#03A94D">${DI.pin}<span>${T().route}</span></button>
+      ${h.open?`<button class="hact" data-quickbook="${h.id}:${dept}">${DI.doc}<span>${X().modeNow}</span></button>`:''}
+    </div>
+    ${!h.tel?`<p class="sub" style="font-size:12px;margin-top:-6px">${HD().noTel}</p>`:''}
+    <section class="card"><h2>${HD().hours}</h2>${weekTable(h)}</section>
+    <section class="card"><h2>${HD().depts}</h2><div class="chips" style="margin-top:8px">${h.depts.filter(x=>DEPT[x]).map(x=>`<span class="chip" style="cursor:default;min-height:0;padding:6px 12px${x===dept&&S.dept===x?';border-color:var(--accent);color:var(--accent)':''}">${esc(L(DEPT[x]))}</span>`).join('')}</div>
+      <p style="margin-top:12px;font-size:14px"><b>${HD().doctors}</b> · ${h.doc?HD().docN(h.doc):HD().docUnk}</p></section>
+    <section class="card"><h2>${HD().loc}</h2>
+      <p style="font-size:14px;margin:6px 0 2px">${esc(h.addr||'')}</p>
+      ${h.addr?`<button class="txtbtn" data-copy="${esc(h.addr)}">${HD().copy}</button>`:''}
+      <p class="sub" style="font-size:12.5px">${HD().distance(distTo(h))}</p>
+      ${miniMap(h)}
+      <h3 style="font-size:14px;margin-top:12px">${HD().subway}</h3>
+      <div class="meta">${lines(h.st)}<span>${esc(T().stn(stName(h.st)))} ${T().exit(h.exit)} · ${T().walk(h.walk)}</span></div>
+      ${routeListBody(h)}
+    </section>
+    <div class="note">${I.shield}<span>${RX().langNote}</span></div>
+    <p class="foot">${HD().src}</p>
+  </div>${tabs4()}`;
 }
 function vPharm(){
   const list=PH.slice().sort((a,c)=>distTo(a)-distTo(c)).slice(0,15);
@@ -1108,9 +1191,9 @@ function render(){
   ensureArea();
   let h;
   if(S.onb) h=vOnb();
-  else h=({home:vHome2,start:vHome,chat:vChat,result:vResult,emergency:vEmergency,book:vBook,done:vDone,nearby:vNearby2,ask:vAsk,pharm:vPharm,guide:vGuide,noti:vNoti,mine:vMine,more:vMore,place:vPlace})[S.view]();
+  else h=({home:vHome2,start:vHome,chat:vChat,result:vResult,emergency:vEmergency,book:vBook,done:vDone,nearby:vNearby2,ask:vAsk,pharm:vPharm,guide:vGuide,noti:vNoti,mine:vMine,more:vMore,place:vPlace,hos:vHos})[S.view]();
   app.innerHTML=h;
-  drawNaverMap();
+  drawNaverMap(); drawNaverMini();
   const cb=document.getElementById('chatbody'); if(cb) cb.scrollTop=cb.scrollHeight;
   const dt=document.getElementById('detail'); if(dt&&S.scrollDetail){ dt.scrollIntoView({block:'nearest'}); S.scrollDetail=false; }
 }
@@ -1141,8 +1224,9 @@ app.addEventListener('click',e=>{
   else if(d.symp!==undefined){ startConsult(N().sym[+d.symp][2]); }
   else if(d.guide){ S.guide=d.guide; S.view='guide'; }
   else if(d.fav){ S.fav=S.fav.includes(d.fav)?S.fav.filter(x=>x!==d.fav):S.fav.concat(d.fav); }
-  else if(d.open){ S.hosp=d.open; S.routeFor=null; if(S.view!=='nearby'){ S.dept='all'; S.qs=''; S.view='nearby'; } S.scrollDetail=true; }
-  else if(d.quickbook){ const [hid,dp]=d.quickbook.split(':'); S.hosp=hid; S.dept=dp; S.mode='now'; S.time=null; S.day='today'; S.fromNear=true; S.view='book'; }
+  else if(d.open){ S.hosp=d.open; S.routeFor=null; if(S.view!=='hos') S.hosBack=S.view; S.view='hos'; }
+  else if(d.copy!==undefined){ try{ navigator.clipboard.writeText(d.copy).then(()=>flash(b,HD().copied),()=>{}); }catch(err){} return; }
+  else if(d.quickbook){ const [hid,dp]=d.quickbook.split(':'); S.hosp=hid; S.dept=dp; S.mode='now'; S.time=null; S.day='today'; S.fromNear=S.view==='hos'?'hos':'nearby'; S.view='book'; }
   else if(d.act==='tkref'){ tickQueue(); }
   else if(d.act==='tkcancel'){ S.tk=null; S.ticket=null; }
   else if(d.sw){ S.perm[d.sw]=!S.perm[d.sw]; if(d.sw==='loc'){ if(S.perm.loc) locate(render); else { S.me=null; S.here='sinchon'; } } }
@@ -1172,7 +1256,7 @@ app.addEventListener('click',e=>{
   else if(d.act==='home'){ S.view=S.tk?'mine':'home'; }
   else if(d.near){ S.dept=d.near; S.hosp=null; S.showN2=20; if(S.view!=='nearby'){ S.qs=''; S.view='nearby'; } }
   else if(d.act==='ask'){ S.view='ask'; }
-  else if(d.act==='back'){ if(S.view==='book'&&S.fromNear){ S.view='nearby'; S.fromNear=false; } else S.view=({chat:'start',result:'start',emergency:S.flag?'start':'home',book:'result',nearby:'home',ask:'start',pharm:'home',guide:'home',noti:'home',place:S.placeBack||'home'})[S.view]||'home'; if(S.view==='nearby'||S.view==='home') S.qs=S.view==='home'?'':S.qs; }
+  else if(d.act==='back'){ if(S.view==='book'&&S.fromNear){ S.view=S.fromNear===true?'nearby':S.fromNear; S.fromNear=false; } else if(S.view==='hos'){ S.view=S.hosBack||'nearby'; if(S.view==='hos') S.view='nearby'; } else S.view=({chat:'start',result:'start',emergency:S.flag?'start':'home',book:'result',nearby:'home',ask:'start',pharm:'home',guide:'home',noti:'home',place:S.placeBack||'home'})[S.view]||'home'; if(S.view==='nearby'||S.view==='home') S.qs=S.view==='home'?'':S.qs; }
   else return;
   render();
 });
