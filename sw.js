@@ -3,7 +3,7 @@
 // Each same-origin file that loads is also kept in a cache, so screens and
 // district files you have already opened still work offline.
 // Other sites (NAVER Map, Google Fonts) are not touched.
-const CACHE = 'pds-v1';
+const CACHE = 'pds-v2';
 const SHELL = [
   './', 'index.html', 'manifest.json',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-48.png',

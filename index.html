@@ -231,8 +231,8 @@ ol.route .n{width:22px;height:22px;border-radius:50%;background:var(--accent);co
 </head>
 <body>
 <div class="wrap"><div class="phone"><div class="flag" aria-hidden="true"><i></i><i></i><i></i></div><div id="app"></div></div></div>
-<script src="../data/seoul/index.js"></script>
-<script src="../data/seoul/er.js"></script>
+<script src="data/seoul/index.js"></script>
+<script src="data/seoul/er.js"></script>
 <script>
 {
 // ===== Icons =====
@@ -493,7 +493,7 @@ function toH(o){
 function bboxDist(p,b){ const la=Math.min(Math.max(p.lat,b[0]),b[2]), lo=Math.min(Math.max(p.lng,b[1]),b[3]); return metersBetween(p.lat,p.lng,la,lo); }
 function ensureArea(){
   if(!window.SEOUL) return; const b=basePt(); if(!b||!b.lat) return;
-  Object.entries(SEOUL.gu).forEach(([gu,g])=>{ if(loadedGu.has(gu)||loadingGu.has(gu)||failedGu.has(gu)) return; if(bboxDist(b,g.bbox)<1800){ loadingGu.add(gu); const sc=document.createElement('script'); sc.src='../data/seoul/'+gu+'.js'; sc.onerror=()=>{ loadingGu.delete(gu); failedGu.add(gu); sc.remove(); render(); }; document.head.appendChild(sc); } });
+  Object.entries(SEOUL.gu).forEach(([gu,g])=>{ if(loadedGu.has(gu)||loadingGu.has(gu)||failedGu.has(gu)) return; if(bboxDist(b,g.bbox)<1800){ loadingGu.add(gu); const sc=document.createElement('script'); sc.src='data/seoul/'+gu+'.js'; sc.onerror=()=>{ loadingGu.delete(gu); failedGu.add(gu); sc.remove(); render(); }; document.head.appendChild(sc); } });
 }
 // ===== Loading and empty states for district data =====
 const areaBusy = () => loadingGu.size>0;
@@ -930,7 +930,7 @@ const BANNER_ART = [
 ];
 const AI_ART = `<svg width="96" height="78" viewBox="0 0 96 78" aria-hidden="true" style="align-self:flex-end"><rect x="26" y="4" width="44" height="72" rx="9" fill="${C.W}" stroke="${C.L}" stroke-width="2"/>${person(48,26,.8,C.W,'short')}<path d="M44 46h8" stroke="${C.R}" stroke-width="2.4"/><rect x="2" y="18" width="28" height="16" rx="8" fill="${C.B}"/><circle cx="10" cy="26" r="1.8" fill="#fff"/><circle cx="16" cy="26" r="1.8" fill="#fff"/><circle cx="22" cy="26" r="1.8" fill="#fff"/></svg>`;
 
-const EM = (k,w=34) => `<img src="../img/${k}.png" width="${w}" height="${w}" alt="" style="display:block">`;
+const EM = (k,w=34) => `<img src="img/${k}.png" width="${w}" height="${w}" alt="" style="display:block">`;
 const EMK = {all:'hospital',peds:'peds',ent:'ent',im:'im',resp:'resp',gi:'gi',derm:'derm',eye:'eye',ortho:'ortho',uro:'uro',neuro:'neuro',surg:'surg',fever:'fever',cough:'cough',head:'head'};
 const SYMK = {fever:'fever',cough:'cough',gi:'gi',derm:'rash',eye:'eye',ortho:'ortho',head:'head',uro:'uro'};
 const NX = {
