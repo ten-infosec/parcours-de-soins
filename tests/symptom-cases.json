@@ -9,7 +9,11 @@
     ["생리통이 너무 심하고 생리 양이 많아요", "obgyn"],
     ["요즘 잠을 못 자고 계속 불안해요", "psy"],
     ["갑자기 가슴이 쥐어짜듯 아프고 식은땀이 나요", "!"],
-    ["아침부터 얼굴 한쪽이 처지고 말이 어눌해요", "!"]
+    ["아침부터 얼굴 한쪽이 처지고 말이 어눌해요", "!"],
+    ["어금니가 욱신거리고 찬물 마시면 이가 시려요", "dent"],
+    ["사랑니 쪽 잇몸이 부었어요", "dent"],
+    ["허리가 아파서 한의원에서 침을 맞고 싶어요", "kmed"],
+    ["아이가 아파요 열이 나요", "im"]
   ],
   "en": [
     ["I have a fever and body aches since last night", "im"],
@@ -21,7 +25,10 @@
     ["It burns when I pee and I need to urinate all the time", "uro"],
     ["My period is late and I think I might be pregnant", "obgyn"],
     ["My lips are swelling and my throat is closing after eating peanuts", "!"],
-    ["Suddenly the worst headache of my life", "!"]
+    ["Suddenly the worst headache of my life", "!"],
+    ["I have a bad toothache and my gums are bleeding", "dent"],
+    ["My wisdom tooth hurts when I chew", "dent"],
+    ["I'd like acupuncture for my stiff shoulders", "kmed"]
   ],
   "fr": [
     ["J'ai de la fièvre et des courbatures depuis hier", "im"],
@@ -33,6 +40,10 @@
     ["Je ne dors pas et je suis très angoissé depuis des semaines", "psy"],
     ["J'ai des pertes blanches inhabituelles et mes règles sont en retard", "obgyn"],
     ["Je me suis coupé et ça ne s'arrête pas de saigner", "!"],
-    ["Mon visage tombe d'un côté et j'ai la parole confuse", "!"]
+    ["Mon visage tombe d'un côté et j'ai la parole confuse", "!"],
+    ["J’ai une rage de dents depuis hier soir", "dent"],
+    ["Ma gencive est gonflée autour d’une dent", "dent"],
+    ["Je voudrais de l’acupuncture pour mon dos", "kmed"],
+    ["J’ai eu un accident de vélo et mon genou est enflé", "ortho"]
   ]
 }

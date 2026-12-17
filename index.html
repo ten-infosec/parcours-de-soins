@@ -312,6 +312,8 @@ const REASON = {
   surg:{ko:'한곳에 몰린 아랫배 통증은 외과 진료가 필요할 수 있어요.',en:'pain focused in the lower belly may need a surgeon.',fr:'une douleur localisée au bas-ventre peut nécessiter un chirurgien.'},
   peds:{ko:'14세 이하는 소아청소년과에서 먼저 봐요.',en:'children 14 and under see a pediatrician first.',fr:'les enfants de 14 ans et moins voient d’abord un pédiatre.'},
   obgyn:{ko:'생리, 질 분비물, 임신 관련 증상은 산부인과에서 봐요.',en:'period, vaginal discharge and pregnancy concerns are seen in gynecology.',fr:'règles, pertes vaginales et grossesse relèvent de la gynécologie.'},
+  dent:{ko:'이, 잇몸, 턱 통증은 치과에서 봐요.',en:'tooth, gum and jaw pain are seen at a dentist.',fr:'les douleurs aux dents, aux gencives et à la mâchoire se voient chez le dentiste.'},
+  kmed:{ko:'침이나 한약 같은 한방 진료를 원하면 한의원에서 받을 수 있어요. 한약 등 일부 진료는 건강보험이 적용되지 않을 수 있어요.',en:'if you want acupuncture or herbal medicine, a Korean medicine clinic (hanuiwon) offers it. Some care, such as herbal medicine, may not be covered by health insurance.',fr:'si vous souhaitez de l’acupuncture ou des plantes médicinales, une clinique de médecine coréenne (hanuiwon) les propose. Certains soins, comme les plantes, peuvent ne pas être remboursés.'},
   psy:{ko:'잠을 못 자거나 우울, 불안이 이어지면 정신건강의학과에서 상담할 수 있어요.',en:'ongoing sleep problems, low mood or anxiety can be talked through in psychiatry.',fr:'troubles du sommeil, humeur triste ou anxiété persistants : on peut en parler en psychiatrie.'}
 };
 const KW = {
@@ -326,6 +328,8 @@ const KW = {
   eye:['눈이','눈 ','충혈','시야','침침','눈곱','다래끼','시력','\\beyes?\\b','vision','blurr','\\bstye','pink eye','conjunctiv','eyelid','œil','yeux','\\bvue\\b','conjonctiv','orgelet','paupière'],
   surg:['상처','베였','찢어','오른쪽 아랫배','고름','종기','치질','항문','wound','\\bcut\\b','lower right','abscess','\\bpus\\b','hemorrhoid','\\banal\\b','plaie','coupure','en bas à droite','abcès','hémorroïde','furoncle'],
   obgyn:['생리','월경','질 분비물','냉이','임신','period pain','my period','menstru','vaginal','pregnan','règles','vagin','pertes (blanches|vaginales)','enceinte'],
+  dent:['치통','(^|\\s)이(가|빨이) ?(아|시|흔들|깨|부러|빠)','이빨','치아','잇몸','사랑니','충치','어금니','앞니','치과','턱이 아','스케일링','tooth','teeth','toothache','\\bgums?\\b','wisdom','cavity','dental','dentist','\\bjaw\\b','\\bdents?\\b','gencive','dentaire','carie','dentiste','mâchoire','rage de dents'],
+  kmed:['한의원','한방 ?(병원|진료|치료)','한약','침 ?(을 )?맞','침치료','침 치료','추나','부항','acupunct','herbal','korean medicine','oriental medicine','cupping','médecine coréenne','médecine traditionnelle','plantes médicinales','ventouses'],
   psy:['불면','잠을 못','잠이 안','우울','불안','공황','insomnia',"can['’]?t sleep",'depress','anxi','panic attack','insomnie','dors pas','dormir','déprim','dépress','angoiss','crise de panique']
 };
 const FLAGS = [
@@ -398,13 +402,13 @@ const XT = {
 const X = () => XT[S.lang];
 
 // ===== Real data (HIRA open data, 2026.9.) =====
-Object.assign(DEPT,{fam:{ko:'가정의학과',en:'Family medicine',fr:'Médecine générale'},obgyn:{ko:'산부인과',en:'Obstetrics & gynecology',fr:'Gynécologie'},psy:{ko:'정신건강의학과',en:'Psychiatry',fr:'Psychiatrie'},rehab:{ko:'재활의학과',en:'Rehabilitation',fr:'Rééducation'},plast:{ko:'성형외과',en:'Plastic surgery',fr:'Chirurgie plastique'},pain:{ko:'마취통증의학과',en:'Pain medicine',fr:'Médecine de la douleur'},er:{ko:'응급의학과',en:'Emergency medicine',fr:'Médecine d’urgence'}});
+Object.assign(DEPT,{fam:{ko:'가정의학과',en:'Family medicine',fr:'Médecine générale'},obgyn:{ko:'산부인과',en:'Obstetrics & gynecology',fr:'Gynécologie'},psy:{ko:'정신건강의학과',en:'Psychiatry',fr:'Psychiatrie'},rehab:{ko:'재활의학과',en:'Rehabilitation',fr:'Rééducation'},plast:{ko:'성형외과',en:'Plastic surgery',fr:'Chirurgie plastique'},pain:{ko:'마취통증의학과',en:'Pain medicine',fr:'Médecine de la douleur'},er:{ko:'응급의학과',en:'Emergency medicine',fr:'Médecine d’urgence'},dent:{ko:'치과',en:'Dentistry',fr:'Dentiste'},kmed:{ko:'한의원',en:'Korean medicine',fr:'Médecine coréenne'}});
 ['ko','en','fr'].forEach(l=>{ const t=TX[l], ex=t.exit, ss=t.stepSub; t.exit=e=>e?ex(e):''; t.stepSub=(a,b,e)=>e?ss(a,b,e):({ko:`${a} ${b}역에서 내리세요`,en:`Take ${a} to ${b} Station`,fr:`Prenez la ${a} jusqu’à ${b}`})[l]; });
 TX.ko.sortRate='의사 많은 순'; TX.en.sortRate='Most doctors'; TX.fr.sortRate='Plus de médecins';
 const RXT = {
-  ko:{docs:n=>`의사 ${n}명`, langNote:'병원별 사용 언어는 공공데이터에 없어요. 가기 전에 전화로 물어보거나, 말이 안 통하면 1330에 전화해 통역을 받으세요.', none:'조건에 맞는 병원이 없어요. 필터를 꺼 보세요.', more:n=>`${n}곳 더 보기`, count:n=>`${n}곳`, phNote:'약국 운영시간은 공공데이터에 없어요. 가기 전에 전화로 확인하세요.', noHrs:'진료시간 정보 없음', open:c=>`진료중 · ${c} 진료종료`, closed:'지금 진료 안 함', today:'오늘', days:['일','월','화','수','목','금','토'], off:'휴진', unk:'정보 없음', lunch:'점심', type:{'의원':'의원','병원':'병원','종합병원':'종합병원','상급종합':'상급종합병원'}, spec:(d,n)=>`${d} 진료를 하고 의사가 ${n}명이에요.`, src:'서울 병원·약국 이름, 주소, 진료과, 진료시간: 건강보험심사평가원 전국 병의원 및 약국 현황 (2026년 9월). 대기 인원과 진료비는 예시예요.', demoBook:'데모라서 실제 병원에 접수되지 않아요.', mapNote:'간이 지도 · 네이버 지도는 GitHub 페이지에서'},
-  en:{docs:n=>`${n} doctor${n===1?'':'s'}`, langNote:'Public data does not say which languages each clinic speaks. Call ahead, or call 1330 for free interpretation.', none:'No clinic matches. Try turning filters off.', more:n=>`Show ${n} more`, count:n=>`${n} places`, phNote:'Pharmacy hours are not in the public data. Call before you go.', noHrs:'Hours not listed', open:c=>`Open · closes ${c}`, closed:'Closed now', today:'Today', days:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], off:'Closed', unk:'Not listed', lunch:'Lunch', type:{'의원':'Clinic','병원':'Hospital','종합병원':'General hospital','상급종합':'University hospital'}, spec:(d,n)=>`offers ${d} and has ${n} doctor${n===1?'':'s'}.`, src:'Names, addresses, departments and hours: HIRA nationwide clinic and pharmacy data (Sept 2026). Waiting counts and costs are examples.', demoBook:'This is a demo: no real check-in is sent.', mapNote:'Simplified map · NAVER map on the GitHub page'},
-  fr:{docs:n=>`${n} médecin${n>1?'s':''}`, langNote:'Les données publiques n’indiquent pas les langues parlées. Appelez avant, ou le 1330 pour un interprète gratuit.', none:'Aucun établissement. Désactivez des filtres.', more:n=>`Voir ${n} de plus`, count:n=>`${n} établissements`, phNote:'Les horaires des pharmacies ne figurent pas dans les données publiques. Appelez avant.', noHrs:'Horaires non indiqués', open:c=>`Ouvert · ferme à ${c}`, closed:'Fermé', today:'Aujourd’hui', days:['dim','lun','mar','mer','jeu','ven','sam'], off:'Fermé', unk:'Non indiqué', lunch:'Pause', type:{'의원':'Cabinet','병원':'Hôpital','종합병원':'Hôpital général','상급종합':'CHU'}, spec:(d,n)=>`propose ${d} et compte ${n} médecin${n>1?'s':''}.`, src:'Noms, adresses, spécialités et horaires : données HIRA des établissements (sept. 2026). Attente et coûts : exemples.', demoBook:'Démo : aucune inscription réelle n’est envoyée.', mapNote:'Carte simplifiée · carte NAVER sur la page GitHub'}
+  ko:{docs:n=>`의사 ${n}명`, langNote:'병원별 사용 언어는 공공데이터에 없어요. 가기 전에 전화로 물어보거나, 말이 안 통하면 1330에 전화해 통역을 받으세요.', none:'조건에 맞는 병원이 없어요. 필터를 꺼 보세요.', more:n=>`${n}곳 더 보기`, count:n=>`${n}곳`, phNote:'약국 운영시간은 공공데이터에 없어요. 가기 전에 전화로 확인하세요.', noHrs:'진료시간 정보 없음', open:c=>`진료중 · ${c} 진료종료`, closed:'지금 진료 안 함', today:'오늘', days:['일','월','화','수','목','금','토'], off:'휴진', unk:'정보 없음', lunch:'점심', type:{'의원':'의원','병원':'병원','종합병원':'종합병원','상급종합':'상급종합병원','치과의원':'치과의원','치과병원':'치과병원','한의원':'한의원','한방병원':'한방병원'}, spec:(d,n)=>`${d} 진료를 하고 의사가 ${n}명이에요.`, src:'서울 병원·약국 이름, 주소, 진료과, 진료시간: 건강보험심사평가원 전국 병의원 및 약국 현황 (2026년 9월). 대기 인원과 진료비는 예시예요.', demoBook:'데모라서 실제 병원에 접수되지 않아요.', mapNote:'간이 지도 · 네이버 지도는 GitHub 페이지에서'},
+  en:{docs:n=>`${n} doctor${n===1?'':'s'}`, langNote:'Public data does not say which languages each clinic speaks. Call ahead, or call 1330 for free interpretation.', none:'No clinic matches. Try turning filters off.', more:n=>`Show ${n} more`, count:n=>`${n} places`, phNote:'Pharmacy hours are not in the public data. Call before you go.', noHrs:'Hours not listed', open:c=>`Open · closes ${c}`, closed:'Closed now', today:'Today', days:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], off:'Closed', unk:'Not listed', lunch:'Lunch', type:{'의원':'Clinic','병원':'Hospital','종합병원':'General hospital','상급종합':'University hospital','치과의원':'Dental clinic','치과병원':'Dental hospital','한의원':'Korean medicine clinic','한방병원':'Korean medicine hospital'}, spec:(d,n)=>`offers ${d} and has ${n} doctor${n===1?'':'s'}.`, src:'Names, addresses, departments and hours: HIRA nationwide clinic and pharmacy data (Sept 2026). Waiting counts and costs are examples.', demoBook:'This is a demo: no real check-in is sent.', mapNote:'Simplified map · NAVER map on the GitHub page'},
+  fr:{docs:n=>`${n} médecin${n>1?'s':''}`, langNote:'Les données publiques n’indiquent pas les langues parlées. Appelez avant, ou le 1330 pour un interprète gratuit.', none:'Aucun établissement. Désactivez des filtres.', more:n=>`Voir ${n} de plus`, count:n=>`${n} établissements`, phNote:'Les horaires des pharmacies ne figurent pas dans les données publiques. Appelez avant.', noHrs:'Horaires non indiqués', open:c=>`Ouvert · ferme à ${c}`, closed:'Fermé', today:'Aujourd’hui', days:['dim','lun','mar','mer','jeu','ven','sam'], off:'Fermé', unk:'Non indiqué', lunch:'Pause', type:{'의원':'Cabinet','병원':'Hôpital','종합병원':'Hôpital général','상급종합':'CHU','치과의원':'Cabinet dentaire','치과병원':'Hôpital dentaire','한의원':'Clinique de médecine coréenne','한방병원':'Hôpital de médecine coréenne'}, spec:(d,n)=>`propose ${d} et compte ${n} médecin${n>1?'s':''}.`, src:'Noms, adresses, spécialités et horaires : données HIRA des établissements (sept. 2026). Attente et coûts : exemples.', demoBook:'Démo : aucune inscription réelle n’est envoyée.', mapNote:'Carte simplifiée · carte NAVER sur la page GitHub'}
 };
 const RX = () => RXT[S.lang];
 const GXT = {ko:{meNear:'내 위치 근처', far:'데모 데이터는 신촌·홍대 주변만 있어 신촌역 기준', err:'위치를 못 가져와 역 기준', me:'내 위치'},
@@ -477,6 +481,8 @@ Object.assign(LINE,{'1':{c:'#0052A4',ko:'1호선',en:'Line 1',fr:'ligne 1'},'3':
   'K':{c:'#0C8E72',ko:'경춘선',en:'Gyeongchun',fr:'Gyeongchun'},'SH':{c:'#81A914',ko:'서해선',en:'Seohae',fr:'Seohae'},'X':{c:'#9A6292',ko:'GTX-A',en:'GTX-A',fr:'GTX-A'},'GG':{c:'#A17800',ko:'김포골드',en:'Gimpo Goldline',fr:'Gimpo Goldline'},
   'I1':{c:'#7CA8D5',ko:'인천1호선',en:'Incheon 1',fr:'Incheon 1'},'I2':{c:'#ED8B00',ko:'인천2호선',en:'Incheon 2',fr:'Incheon 2'},'KG':{c:'#0054A6',ko:'경강선',en:'Gyeonggang',fr:'Gyeonggang'},'UJ':{c:'#FDA600',ko:'의정부경전철',en:'U Line',fr:'U Line'},'EV':{c:'#509F22',ko:'에버라인',en:'Everline',fr:'Everline'}});
 const inSeoul = p => p && p.lat>37.41 && p.lat<37.72 && p.lng>126.76 && p.lng<127.19;
+const ALT_T=new Set(['치과의원','치과병원','한의원','한방병원']); // shown only when 치과/한의원 is chosen or searched by name
+const isAlt = h => ALT_T.has(h.t);
 const loadedGu=new Set(), loadingGu=new Set(), failedGu=new Set();
 function toH(o){
   const now=seoulNow(), hr=o.h||[null,null,null,null,null,null,null], t=hr[now.day], known=!!o.h;
@@ -528,7 +534,7 @@ function needH(id){ if(H.some(x=>x.id===id)) return; const o=(window.SEOUL_ER||[
 function erNear(){
   const b=basePt(), src=window.SEOUL_ER;
   let list = src ? src.map(o=>({o, m:metersBetween(o.lat,o.lng,b.lat,b.lng)}))
-    : H.filter(h=>h.er&&h.t!=='의원').map(h=>({o:{id:h.id,n:h.ko,t:h.t,lv:h.lv,lat:h.lat,lng:h.lng,tel:h.tel,addr:h.addr,st:h.st,walk:h.walk,exit:h.exit}, m:metersBetween(h.lat,h.lng,b.lat,b.lng)}));
+    : H.filter(h=>h.er&&h.t!=='의원'&&!isAlt(h)).map(h=>({o:{id:h.id,n:h.ko,t:h.t,lv:h.lv,lat:h.lat,lng:h.lng,tel:h.tel,addr:h.addr,st:h.st,walk:h.walk,exit:h.exit}, m:metersBetween(h.lat,h.lng,b.lat,b.lng)}));
   return list.sort((x,y)=>x.m-y.m);
 }
 const ERT = {
@@ -690,10 +696,12 @@ function redFlag(txt){
 function route(txt){
   const sc={};
   Object.keys(KW).forEach(d=>KW[d].forEach(k=>{ if(new RegExp(k,'i').test(txt)) sc[d]=(sc[d]||0)+(k.length>3?2:1); }));
+  if(sc.kmed) sc.kmed+=3;  // asking for acupuncture or herbal medicine is an explicit wish, so it goes first
   if(S.ans.focal==='yes' && sc.gi) sc.surg=(sc.surg||0)+sc.gi+1;
-  if(S.ans.age==='kid') sc.peds=99;
+  if(S.ans.age==='kid'){ sc.peds=99; if(sc.dent) sc.dent=100; }  // children with tooth pain still see a dentist first
   if(!Object.keys(sc).length) sc.im=1;
-  ['im','gi','resp','ent'].forEach(d=>{ if(sc[d]===undefined) sc[d]=0.2; });
+  const top=Object.entries(sc).sort((a,b)=>b[1]-a[1])[0][0];
+  (top==='dent'?['ent','im']:top==='kmed'?['im','ortho']:['im','gi','resp','ent']).forEach(d=>{ if(sc[d]===undefined) sc[d]=0.2; });
   const tot=Object.values(sc).reduce((a,b)=>a+b,0);
   return Object.entries(sc).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([d,v])=>({d,p:Math.round(v/tot*100)}));
 }
@@ -931,7 +939,7 @@ const BANNER_ART = [
 const AI_ART = `<svg width="96" height="78" viewBox="0 0 96 78" aria-hidden="true" style="align-self:flex-end"><rect x="26" y="4" width="44" height="72" rx="9" fill="${C.W}" stroke="${C.L}" stroke-width="2"/>${person(48,26,.8,C.W,'short')}<path d="M44 46h8" stroke="${C.R}" stroke-width="2.4"/><rect x="2" y="18" width="28" height="16" rx="8" fill="${C.B}"/><circle cx="10" cy="26" r="1.8" fill="#fff"/><circle cx="16" cy="26" r="1.8" fill="#fff"/><circle cx="22" cy="26" r="1.8" fill="#fff"/></svg>`;
 
 const EM = (k,w=34) => `<img src="img/${k}.png" width="${w}" height="${w}" alt="" style="display:block">`;
-const EMK = {all:'hospital',peds:'peds',ent:'ent',im:'im',resp:'resp',gi:'gi',derm:'derm',eye:'eye',ortho:'ortho',uro:'uro',neuro:'neuro',surg:'surg',fever:'fever',cough:'cough',head:'head'};
+const EMK = {all:'hospital',peds:'peds',ent:'ent',im:'im',resp:'resp',gi:'gi',derm:'derm',eye:'eye',ortho:'ortho',uro:'uro',neuro:'neuro',surg:'surg',dent:'dent',kmed:'kmed',fever:'fever',cough:'cough',head:'head'};
 const SYMK = {fever:'fever',cough:'cough',gi:'gi',derm:'rash',eye:'eye',ortho:'ortho',head:'head',uro:'uro'};
 const NX = {
  ko:{
@@ -1071,8 +1079,8 @@ function hRow(h){ return `<div class="hrow"><div class="thumb">${facade(h.ko+h.e
   <button class="heart ${S.fav.includes(h.id)?'on':''}" data-fav="${h.id}" aria-label="${esc(A11().save(nm(h)))}" aria-pressed="${S.fav.includes(h.id)}">${S.fav.includes(h.id)?DI.heartF:DI.heart}</button></div>`; }
 function vHome2(){
   const b=N().banners[S.banner]; const bg=['var(--accentBg)','var(--soft)','#FFF7E6'][S.banner];
-  const near=H.filter(h=>h.lv===1).sort((a,c)=>(a.open?0:50)+distTo(a)-((c.open?0:50)+distTo(c))).slice(0,4);
-  const depts=['all','peds','ent','im','gi','derm','eye','ortho','uro','neuro','surg','resp'];
+  const near=H.filter(h=>h.lv===1&&!isAlt(h)).sort((a,c)=>(a.open?0:50)+distTo(a)-((c.open?0:50)+distTo(c))).slice(0,4);
+  const depts=['all','peds','ent','im','gi','derm','eye','ortho','uro','neuro','surg','resp','dent','kmed'];
   return `${topBar()}<div class="body">
     <label class="search">${DI.search}<input id="q" placeholder="${esc(N().searchPh)}" value="${esc(S.qs)}" aria-label="${esc(N().searchPh)}"></label>
     <div class="tiles">
@@ -1095,6 +1103,7 @@ function vHome2(){
 }
 // ===== Search query → department + time filters + leftover name words =====
 const QDEPT=[ // longer words first so "소아청소년과" wins over "소아"; each word maps to one department
+  ['소아치과','dent'],['치과','dent'],['치아','dent'],['dentistry','dent'],['dentist','dent'],['dental','dent'],['dentiste','dent'],['dentaire','dent'],['한의원','kmed'],['한방','kmed'],['korean medicine','kmed'],['acupuncture','kmed'],['médecine coréenne','kmed'],
   ['소아청소년과','peds'],['소아과','peds'],['소아','peds'],['어린이','peds'],['아기','peds'],['아이','peds'],['pediatrician','peds'],['pediatrics','peds'],['pediatric','peds'],['children','peds'],['child','peds'],['kids','peds'],['baby','peds'],['pédiatre','peds'],['pédiatrie','peds'],['enfant','peds'],['bébé','peds'],
   ['이비인후과','ent'],['이비인후','ent'],['ent','ent'],['orl','ent'],['호흡기내과','resp'],['호흡기','resp'],['pulmonology','resp'],['pneumologie','resp'],['소화기내과','gi'],['소화기','gi'],['gastro','gi'],
   ['정형외과','ortho'],['정형','ortho'],['orthopedic','ortho'],['orthopédie','ortho'],['피부과','derm'],['피부','derm'],['dermatolog','derm'],['비뇨의학과','uro'],['비뇨기과','uro'],['비뇨','uro'],['urolog','uro'],
@@ -1113,16 +1122,16 @@ function vNearby2(){
   if(q){ pq=parseQ(q);
     if(S._pq!==q){ S._pq=q; if(pq.dept) S.dept=pq.dept; pq.f.forEach(k=>{ S.f[k]=true; }); } }  // apply once per new query; chips stay changeable afterwards
   const d=S.dept||'all';
-  let list=H.filter(h=>d==='all'||hasDept(h,d));
+  let list=H.filter(h=>d==='all'?!isAlt(h):hasDept(h,d));
   if(pq&&pq.rest){ const words=pq.rest.split(/\s+/).filter(w=>w.length>1);
-    const hit=list.filter(h=>words.some(w=>h.ko.toLowerCase().includes(w)||h.en.toLowerCase().includes(w)));
+    const hit=(d==='all'?H:list).filter(h=>words.some(w=>h.ko.toLowerCase().includes(w)||h.en.toLowerCase().includes(w)));
     if(hit.length) list=hit; }
   ['open','night','weekend','sat','sun','er'].forEach(f=>{ if(S.f[f]) list=list.filter(h=>h[f]); });
   let farOnly=false; { const near=list.filter(h=>distTo(h)<=40); if(near.length) list=near; else if(list.length) farOnly=true; }
   const fit=h=> d==='all'?0:(h.depts[0]===d?0:(h.depts.indexOf(d)<3?6:14));
   list=list.sort((a,c)=>(a.open?0:50)+distTo(a)+fit(a)-((c.open?0:50)+distTo(c)+fit(c)));
   return `${head(q?esc(N().searchRes(S.qs.trim())):T().nearTitle,true)}<div class="body">
-    <div class="chips" style="flex-wrap:nowrap;overflow-x:auto">${['all','im','ent','gi','ortho','derm','uro','eye','peds','neuro','surg'].map(x=>`<button class="chip ${d===x?'on':''}" data-near="${x}" style="flex:none">${x==='all'?N().all:esc(L(DEPT[x]))}</button>`).join('')}</div>
+    <div class="chips" style="flex-wrap:nowrap;overflow-x:auto">${['all','im','ent','gi','ortho','derm','uro','eye','peds','neuro','surg','dent','kmed'].map(x=>`<button class="chip ${d===x?'on':''}" data-near="${x}" style="flex:none">${x==='all'?N().all:esc(L(DEPT[x]))}</button>`).join('')}</div>
     <div class="chips">${[['open',X().fOpen],['night',X().fNight],['sat',UPX().sat],['sun',UPX().sun],['er',X().fEr]].concat(S.f.weekend?[['weekend',X().fWeekend]]:[]).map(([k,lab])=>`<button class="chip ${S.f[k]?'on':''}" data-filt="${k}" aria-pressed="${S.f[k]}">${lab}</button>`).join('')}</div>
     ${mapView(list)}
     <div class="sechead"><span class="sub">${RX().count(list.length)} · ${S.here==='me'?GX().meNear:esc(N().near(stName(S.here)))}</span><button data-act="loc">${PX().title} ›</button></div>
